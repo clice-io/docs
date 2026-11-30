@@ -1,0 +1,1037 @@
+{
+  "id": "code_completion/scopes/23_reexported_names",
+  "topic": "code_completion",
+  "subtopic": "scopes",
+  "title": "Names modules re-export",
+  "summary": "A header's name a module exports completes with the import of that module in a file using modules, and with the header's `#include` in any other",
+  "prose": "A module exports such a name with a using-declaration in the name's own namespace, or as an exported\ndeclaration of a header its interface includes. A file that imports a module or is a module unit\ntakes the import of the module nearest it, the first by path among equally near ones; a partition of\nthe same module imports the partition, and a unit of the exporting module itself includes the\nheader. A using-declaration that brings the name into another namespace, as\n`export using lib::global_function;` does at the global scope, exports it under a name the qualifier\ndoes not reach: the header's `#include` comes instead.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "alpha/wa.cppm",
+      "text": "module;\n#include \"shared.h\"\nexport module wa;\n\nexport namespace shared {\nusing shared::shared_function;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "api.cppm",
+      "text": "export module api;\n\n#define API_MODULE\nextern \"C++\" {\n#include \"api.h\"\n}\n",
+      "markers": []
+    },
+    {
+      "path": "capi.cppm",
+      "text": "module;\n#include \"capi.h\"\nexport module capi;\n\nextern \"C\" int c_function(int value) {\n    return value;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "importer.cpp",
+      "text": "import wrap;\n\nvoid use() {\n    lib_functi;\n}\n",
+      "markers": [
+        {
+          "name": "importer",
+          "begin": 41,
+          "end": 41,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "include/api.h",
+      "text": "#pragma once\n\n#ifdef API_MODULE\n#define API_EXPORT export\n#else\n#define API_EXPORT\n#endif\n\nnamespace api {\nAPI_EXPORT int api_call(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "include/capi.h",
+      "text": "#pragma once\n\nextern \"C\" int c_function(int);\n",
+      "markers": []
+    },
+    {
+      "path": "include/lib.h",
+      "text": "#pragma once\n\nnamespace lib {\nint lib_function(int);\nint global_function(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "include/part.h",
+      "text": "#pragma once\n\nnamespace part {\nint part_function(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "include/shared.h",
+      "text": "#pragma once\n\nnamespace shared {\nint shared_function(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "plain.cpp",
+      "text": "void use() {\n    lib_functi;\n    api_cal;\n    c_functi;\n}\n",
+      "markers": [
+        {
+          "name": "without_imports",
+          "begin": 27,
+          "end": 27,
+          "range": false
+        },
+        {
+          "name": "header_without_imports",
+          "begin": 40,
+          "end": 40,
+          "range": false
+        },
+        {
+          "name": "defined_in_module",
+          "begin": 54,
+          "end": 54,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "user.cppm",
+      "text": "export module user;\n\nvoid use() {\n    lib_functi;\n    api_cal;\n    global_functi;\n    part_functi;\n    shared_functi;\n}\n",
+      "markers": [
+        {
+          "name": "module_unit",
+          "begin": 48,
+          "end": 48,
+          "range": false
+        },
+        {
+          "name": "header_export",
+          "begin": 61,
+          "end": 61,
+          "range": false
+        },
+        {
+          "name": "global_scope",
+          "begin": 80,
+          "end": 80,
+          "range": false
+        },
+        {
+          "name": "partition",
+          "begin": 97,
+          "end": 97,
+          "range": false
+        },
+        {
+          "name": "tie",
+          "begin": 116,
+          "end": 116,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "w.cppm",
+      "text": "module;\n#include \"lib.h\"\nexport module w;\n\nexport namespace lib {\nusing lib::lib_function;\n}\n\nexport using lib::global_function;\n",
+      "markers": []
+    },
+    {
+      "path": "w_impl.cppm",
+      "text": "module w:impl;\n\nvoid use() {\n    lib_functi;\n}\n",
+      "markers": [
+        {
+          "name": "own_module",
+          "begin": 43,
+          "end": 43,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "wrap.cppm",
+      "text": "export module wrap;\n\nexport import :lib;\n",
+      "markers": []
+    },
+    {
+      "path": "wrap_lib.cppm",
+      "text": "module;\n#include \"part.h\"\nexport module wrap:lib;\n\nexport namespace part {\nusing part::part_function;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "wrap_other.cppm",
+      "text": "module wrap:other;\n\nvoid use() {\n    part_functi;\n}\n",
+      "markers": [
+        {
+          "name": "sibling_partition",
+          "begin": 48,
+          "end": 48,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "zone/main.cppm",
+      "text": "export module zone_main;\n\nvoid use() {\n    shared_functi;\n}\n",
+      "markers": [
+        {
+          "name": "nearest",
+          "begin": 56,
+          "end": 56,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "zone/wz.cppm",
+      "text": "module;\n#include \"shared.h\"\nexport module wz;\n\nexport namespace shared {\nusing shared::shared_function;\n}\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "default",
+      "blocks": [
+        {
+          "label": "importer",
+          "marker": "importer",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-2",
+                        "path": "importer.cpp",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import w;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "without_imports",
+          "marker": "without_imports",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "header_without_imports",
+          "marker": "header_without_imports",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "api::api_call",
+                  "kind": "Function",
+                  "insert": "api::api_call($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"api.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "defined_in_module",
+          "marker": "defined_in_module",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "c_function",
+                  "kind": "Function",
+                  "insert": "c_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"capi.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "module_unit",
+          "marker": "module_unit",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-2",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import w;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "header_export",
+          "marker": "header_export",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "api::api_call",
+                  "kind": "Function",
+                  "insert": "api::api_call($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-3",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import api;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "global_scope",
+          "marker": "global_scope",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::global_function",
+                  "kind": "Function",
+                  "insert": "lib::global_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "partition",
+          "marker": "partition",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "part::part_function",
+                  "kind": "Function",
+                  "insert": "part::part_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-5",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import wrap;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "tie",
+          "marker": "tie",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "shared::shared_function",
+                  "kind": "Function",
+                  "insert": "shared::shared_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-6",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import wa;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "own_module",
+          "marker": "own_module",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧module w:impl;",
+                        "path": "w_impl.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "sibling_partition",
+          "marker": "sibling_partition",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "part::part_function",
+                  "kind": "Function",
+                  "insert": "part::part_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-2",
+                        "path": "wrap_other.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import :lib;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "nearest",
+          "marker": "nearest",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "shared::shared_function",
+                  "kind": "Function",
+                  "insert": "shared::shared_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧ @-2",
+                        "path": "zone/main.cppm",
+                        "range": {
+                          "start": {
+                            "line": 1,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 1,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "import wz;\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "configured",
+      "config": {
+        "code_completion": {
+          "insert_imports": false
+        }
+      },
+      "blocks": [
+        {
+          "label": "importer",
+          "marker": "importer",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧import wrap;",
+                        "path": "importer.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "without_imports",
+          "marker": "without_imports",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "header_without_imports",
+          "marker": "header_without_imports",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "api::api_call",
+                  "kind": "Function",
+                  "insert": "api::api_call($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"api.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "defined_in_module",
+          "marker": "defined_in_module",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "c_function",
+                  "kind": "Function",
+                  "insert": "c_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧void use() {",
+                        "path": "plain.cpp",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "#include \"capi.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "module_unit",
+          "marker": "module_unit",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "header_export",
+          "marker": "header_export",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "api::api_call",
+                  "kind": "Function",
+                  "insert": "api::api_call($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"api.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "global_scope",
+          "marker": "global_scope",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::global_function",
+                  "kind": "Function",
+                  "insert": "lib::global_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "partition",
+          "marker": "partition",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "part::part_function",
+                  "kind": "Function",
+                  "insert": "part::part_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"part.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "tie",
+          "marker": "tie",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "shared::shared_function",
+                  "kind": "Function",
+                  "insert": "shared::shared_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module user;",
+                        "path": "user.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"shared.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "own_module",
+          "marker": "own_module",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "lib::lib_function",
+                  "kind": "Function",
+                  "insert": "lib::lib_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧module w:impl;",
+                        "path": "w_impl.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"lib.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "sibling_partition",
+          "marker": "sibling_partition",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "part::part_function",
+                  "kind": "Function",
+                  "insert": "part::part_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧module wrap:other;",
+                        "path": "wrap_other.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"part.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "nearest",
+          "marker": "nearest",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "shared::shared_function",
+                  "kind": "Function",
+                  "insert": "shared::shared_function($0)",
+                  "snippet": true,
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "⟦⟧export module zone_main;",
+                        "path": "zone/main.cppm",
+                        "range": {
+                          "start": {
+                            "line": 0,
+                            "character": 0
+                          },
+                          "end": {
+                            "line": 0,
+                            "character": 0
+                          }
+                        }
+                      },
+                      "text": "module;\n#include \"shared.h\"\n"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

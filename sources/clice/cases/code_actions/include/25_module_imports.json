@@ -1,0 +1,334 @@
+{
+  "id": "code_actions/include/25_module_imports",
+  "topic": "code_actions",
+  "subtopic": "include",
+  "title": "Imports for module names",
+  "summary": "A name only a module declares offers the module's import, and a file using modules imports a header's name that a module exports",
+  "prose": "The standard library's names come with `import std;` where the project builds the `std` module, and\na header's name another module re-exports with that module's import; a file using no modules\nincludes the header instead. An unqualified C name (`printf`) takes its header everywhere: `std`\nexports nothing of the global namespace.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "declared_in_module.cppm",
+      "text": "export module declared_in_module;\n\nint use() {\n    return mod::mod_function(1);\n}\n",
+      "markers": [
+        {
+          "name": "module_name",
+          "begin": 63,
+          "end": 63,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "importer.cpp",
+      "text": "import m;\n\nint use() {\n    return mod::mod_function(1) + lib::lib_function(2);\n}\n",
+      "markers": [
+        {
+          "name": "importer",
+          "begin": 62,
+          "end": 62,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "include/lib.h",
+      "text": "#pragma once\n\nnamespace lib {\nint lib_function(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "m.cppm",
+      "text": "export module m;\n\nexport namespace mod {\nint mod_function(int);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "plain_module.cpp",
+      "text": "int use() {\n    return mod::mod_function(1);\n}\n",
+      "markers": [
+        {
+          "name": "plain_module",
+          "begin": 28,
+          "end": 28,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "plain_reexported.cpp",
+      "text": "int use() {\n    return lib::lib_function(2);\n}\n",
+      "markers": [
+        {
+          "name": "plain_reexported",
+          "begin": 28,
+          "end": 28,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "plain_standard.cpp",
+      "text": "std::deque<int> numbers;\n",
+      "markers": [
+        {
+          "name": "plain_standard",
+          "begin": 5,
+          "end": 5,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "reexported.cppm",
+      "text": "export module reexported;\n\nint use() {\n    return lib::lib_function(2);\n}\n",
+      "markers": [
+        {
+          "name": "reexported",
+          "begin": 55,
+          "end": 55,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "standard.cppm",
+      "text": "export module standard;\n\nstd::deque<int> numbers;\n",
+      "markers": [
+        {
+          "name": "standard",
+          "begin": 30,
+          "end": 30,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "std.cppm",
+      "text": "module;\n#include <deque>\nexport module std;\n\nexport namespace std {\n\nusing std::deque;\n\n}\n",
+      "markers": []
+    },
+    {
+      "path": "sys/cstdio",
+      "text": "#pragma once\n\nextern \"C\" int printf(const char*, ...);\n\nnamespace std {\nusing ::printf;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "sys/deque",
+      "text": "#pragma once\n\nnamespace std {\ninline namespace __1 {\n\ntemplate <class T>\nclass deque {};\n\n}  // namespace __1\n}  // namespace std\n",
+      "markers": []
+    },
+    {
+      "path": "unqualified_standard.cppm",
+      "text": "export module unqualified_standard;\n\nint use() {\n    return printf(\"\");\n}\n",
+      "markers": [
+        {
+          "name": "unqualified_standard",
+          "begin": 60,
+          "end": 60,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "using_std.cppm",
+      "text": "module;\n#include <cstdio>\nexport module using_std;\n\nusing namespace std;\n\ndeque<int> numbers;\n",
+      "markers": [
+        {
+          "name": "unqualified_deque",
+          "begin": 74,
+          "end": 74,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "w.cppm",
+      "text": "module;\n#include \"lib.h\"\nexport module w;\n\nexport namespace lib {\nusing lib::lib_function;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "wrapped/nearer.cppm",
+      "text": "export module nearer;\n\nstd::deque<int> numbers;\n",
+      "markers": [
+        {
+          "name": "nearer_reexport",
+          "begin": 28,
+          "end": 28,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "wrapped/vendor.cppm",
+      "text": "module;\n#include <deque>\nexport module vendor;\n\nexport namespace std {\n\nusing std::deque;\n\n}\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "module_name",
+          "marker": "module_name",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import m;",
+                "compiles": true,
+                "edits": {
+                  "declared_in_module.cppm": " export module declared_in_module;\n+import m;\n\n int use() {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "importer",
+          "marker": "importer",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import w;",
+                "compiles": true,
+                "edits": {
+                  "importer.cpp": " import m;\n+import w;\n\n int use() {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "plain_module",
+          "marker": "plain_module",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import m;",
+                "compiles": true,
+                "edits": {
+                  "plain_module.cpp": "+import m;\n int use() {\n     return mod::mod_function(1);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "plain_reexported",
+          "marker": "plain_reexported",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add #include \"lib.h\"",
+                "compiles": true,
+                "edits": {
+                  "plain_reexported.cpp": "+#include \"lib.h\"\n int use() {\n     return lib::lib_function(2);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "plain_standard",
+          "marker": "plain_standard",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add #include <deque>",
+                "compiles": true,
+                "edits": {
+                  "plain_standard.cpp": "+#include <deque>\n std::deque<int> numbers;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "reexported",
+          "marker": "reexported",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import w;",
+                "compiles": true,
+                "edits": {
+                  "reexported.cppm": " export module reexported;\n+import w;\n\n int use() {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "standard",
+          "marker": "standard",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import std;",
+                "compiles": true,
+                "edits": {
+                  "standard.cppm": " export module standard;\n+import std;\n\n std::deque<int> numbers;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "unqualified_standard",
+          "marker": "unqualified_standard",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add #include <cstdio>",
+                "compiles": true,
+                "edits": {
+                  "unqualified_standard.cppm": "+module;\n+#include <cstdio>\n export module unqualified_standard;\n"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "unqualified_deque",
+          "marker": "unqualified_deque",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import std;",
+                "compiles": true,
+                "edits": {
+                  "using_std.cppm": " #include <cstdio>\n export module using_std;\n+import std;\n\n using namespace std;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "nearer_reexport",
+          "marker": "nearer_reexport",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add import vendor;",
+                "compiles": true,
+                "edits": {
+                  "wrapped/nearer.cppm": " export module nearer;\n+import vendor;\n\n std::deque<int> numbers;"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
