@@ -1,0 +1,453 @@
+{
+  "id": "diagnostics/clang_tidy/26_configuration_warnings",
+  "topic": "diagnostics",
+  "subtopic": "clang_tidy",
+  "title": "Configuration warnings",
+  "summary": "clang-tidy's warnings about the `.clang-tidy` show on that file",
+  "prose": "A check enabled under a deprecated name, or an option value a check cannot read, is reported at the top of the `.clang-tidy`, once however many open files read it, and the open files show their findings alone. The warnings follow the file as it is saved, and `suppress = [\"clang-tidy-config\"]` hides them.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": ".clang-tidy",
+      "text": "Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"\nCheckOptions:\n  readability-braces-around-statements.ShortStatementLines: two\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "double ratio(int total, int count) {\n    return total / count;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "other.cpp",
+      "text": "int twice(int value) {\n    return value * 2;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "sub/.clang-tidy",
+      "text": "InheritParentConfig: true\n",
+      "markers": []
+    },
+    {
+      "path": "sub/nested.cpp",
+      "text": "int nested() {\n    return 1;\n}\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "on the configuration",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "return ⟦total⟧ / count;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 1,
+                      "character": 11
+                    },
+                    "end": {
+                      "line": 1,
+                      "character": 16
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "result of integer division used in a floating point context; possible loss of precision",
+                "source": "clang-tidy",
+                "code": "bugprone-integer-division"
+              }
+            ]
+          }
+        },
+        {
+          "label": "other.cpp",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "both open",
+          "value": {
+            "pushes": [
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                },
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "invalid configuration value 'two' for option 'readability-braces-around-statements.ShortStatementLines'; expected an integer",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "label": "one open",
+          "value": {
+            "pushes": [
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                },
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "invalid configuration value 'two' for option 'readability-braces-around-statements.ShortStatementLines'; expected an integer",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "label": "none open",
+          "value": {
+            "pushes": [
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                },
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "invalid configuration value 'two' for option 'readability-braces-around-statements.ShortStatementLines'; expected an integer",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ],
+              []
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "inherited",
+      "blocks": [
+        {
+          "label": "sub/nested.cpp",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "sub/.clang-tidy",
+          "value": {
+            "pushes": [
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧InheritParentConfig: true",
+                    "path": "sub/.clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                },
+                {
+                  "at": {
+                    "$place": "⟦⟧InheritParentConfig: true",
+                    "path": "sub/.clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "invalid configuration value 'two' for option 'readability-braces-around-statements.ShortStatementLines'; expected an integer",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "suppressed",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "return ⟦total⟧ / count;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 1,
+                      "character": 11
+                    },
+                    "end": {
+                      "line": 1,
+                      "character": 16
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "result of integer division used in a floating point context; possible loss of precision",
+                "source": "clang-tidy",
+                "code": "bugprone-integer-division"
+              }
+            ]
+          }
+        },
+        {
+          "label": ".clang-tidy",
+          "value": {
+            "pushes": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "edited",
+      "blocks": [
+        {
+          "label": "before",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "return ⟦total⟧ / count;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 1,
+                      "character": 11
+                    },
+                    "end": {
+                      "line": 1,
+                      "character": 16
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "result of integer division used in a floating point context; possible loss of precision",
+                "source": "clang-tidy",
+                "code": "bugprone-integer-division"
+              }
+            ]
+          }
+        },
+        {
+          "label": "after",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "return ⟦total⟧ / count;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 1,
+                      "character": 11
+                    },
+                    "end": {
+                      "line": 1,
+                      "character": 16
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "result of integer division used in a floating point context; possible loss of precision",
+                "source": "clang-tidy",
+                "code": "bugprone-integer-division"
+              }
+            ]
+          }
+        },
+        {
+          "label": ".clang-tidy",
+          "value": {
+            "pushes": [
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                },
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "invalid configuration value 'two' for option 'readability-braces-around-statements.ShortStatementLines'; expected an integer",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ],
+              [
+                {
+                  "at": {
+                    "$place": "⟦⟧Checks: \"-*,bugprone-integer-division,performance-faster-string-find,readability-braces-around-statements\"",
+                    "path": ".clang-tidy",
+                    "range": {
+                      "start": {
+                        "line": 0,
+                        "character": 0
+                      },
+                      "end": {
+                        "line": 0,
+                        "character": 0
+                      }
+                    }
+                  },
+                  "severity": "warning",
+                  "message": "'performance-faster-string-find' check is deprecated and will be removed in a future release; consider using 'performance-prefer-single-char-overloads' instead",
+                  "source": "clang-tidy",
+                  "code": "clang-tidy-config"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
