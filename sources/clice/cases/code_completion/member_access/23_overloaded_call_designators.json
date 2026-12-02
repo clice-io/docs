@@ -1,0 +1,337 @@
+{
+  "id": "code_completion/member_access/23_overloaded_call_designators",
+  "topic": "code_completion",
+  "subtopic": "member_access",
+  "title": "Designators of overloaded calls",
+  "summary": "`{ .` as an argument of an overloaded call lists the fields of every aggregate an overload takes there",
+  "prose": "The designators written already leave out the aggregates without such a field, and in each aggregate the fields they designate and those declared before them. Where the aggregates are several, each field names the ones it may still be written for. An overload taking a pointer adds nothing: beside one taking a reference, the aggregate's fields are listed.",
+  "status": "supported",
+  "issues": [
+    "clice#1175"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct A {\n    int x;\n    int y;\n};\n\nstruct B {\n    int a;\n    int b;\n};\n\nstruct C {\n    int x;\n    int z;\n};\n\nvoid take(A);\nvoid take(B);\n\nvoid pick(A);\nvoid pick(B);\nvoid pick(C);\n\nstruct D {\n    int p;\n    int q;\n    int r;\n};\n\nstruct E {\n    int q;\n    const char* p;\n};\n\nvoid mix(D);\nvoid mix(E);\n\n#define LIMIT 4\n\nvoid bind(A&);\nvoid bind(B);\n\nvoid place(int, A);\nvoid place(int, B);\n\nint count(B);\n\ntemplate <int N, int M>\nstruct Grid {};\n\nvoid lay(Grid<1, 2>, A);\nvoid lay(Grid<1, 2>, B);\n\nstruct Info {\n    int flags;\n    const void* next;\n};\n\nstruct Buffer {\n    void begin(const Info& info, int dispatch) const;\n    int begin(const Info* info, int dispatch) const noexcept;\n};\n\nvoid use(Buffer buffer) {\n    take({ . });\n    take({ .x = 1, . });\n    pick({ . });\n    pick({ .x = 1, . });\n    mix({ .q = 1, . });\n    place(count({ .a = 1 }), { . });\n    lay(Grid<1, 2>{}, { . });\n    place(LIMIT, { . });\n    bind({ . });\n    buffer.begin({ . }, 0);\n}\n",
+      "markers": [
+        {
+          "name": "either",
+          "begin": 727,
+          "end": 727,
+          "range": false
+        },
+        {
+          "name": "after_x",
+          "begin": 752,
+          "end": 752,
+          "range": false
+        },
+        {
+          "name": "three",
+          "begin": 769,
+          "end": 769,
+          "range": false
+        },
+        {
+          "name": "two_left",
+          "begin": 794,
+          "end": 794,
+          "range": false
+        },
+        {
+          "name": "each_order",
+          "begin": 818,
+          "end": 818,
+          "range": false
+        },
+        {
+          "name": "second_argument",
+          "begin": 855,
+          "end": 855,
+          "range": false
+        },
+        {
+          "name": "after_template_arguments",
+          "begin": 885,
+          "end": 885,
+          "range": false
+        },
+        {
+          "name": "after_macro",
+          "begin": 910,
+          "end": 910,
+          "range": false
+        },
+        {
+          "name": "temporary_only",
+          "begin": 927,
+          "end": 927,
+          "range": false
+        },
+        {
+          "name": "reference_or_pointer",
+          "begin": 952,
+          "end": 952,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "either",
+          "marker": "either",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "a (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "after_x",
+          "marker": "after_x",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "three",
+          "marker": "three",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x (A, C)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "a (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "z (C)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "two_left",
+          "marker": "two_left",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "z (C)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "each_order",
+          "marker": "each_order",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "r (D)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "p (E)",
+                  "kind": "Field",
+                  "detail": "const char *"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "second_argument",
+          "marker": "second_argument",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "a (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "after_template_arguments",
+          "marker": "after_template_arguments",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "a (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "after_macro",
+          "marker": "after_macro",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "y (A)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "a (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b (B)",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "temporary_only",
+          "marker": "temporary_only",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "a",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "b",
+                  "kind": "Field",
+                  "detail": "int"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "reference_or_pointer",
+          "marker": "reference_or_pointer",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "flags",
+                  "kind": "Field",
+                  "detail": "int"
+                },
+                {
+                  "label": "next",
+                  "kind": "Field",
+                  "detail": "const void *"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

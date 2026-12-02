@@ -1,0 +1,917 @@
+{
+  "id": "code_completion/templates/37_instantiated_pointers",
+  "topic": "code_completion",
+  "subtopic": "templates",
+  "title": "Members through a pointer",
+  "summary": "Inside a template, `.` on what an instantiation makes a pointer, or a class with an `operator->`, completes what `->` reaches, each item writing the `->`",
+  "prose": "Several instantiations share a name only when each reaches it through the same operator. A dependent object that resolves to a pointer in a template nothing instantiates completes the same way. With `dot_to_arrow` off, what `->` reaches is not offered.",
+  "status": "supported",
+  "issues": [
+    "clice#1177"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Point {\n    int x;\n    int y;\n    void reset();\n};\n\nstruct Pixel {\n    int x;\n    int color;\n};\n\ntemplate <class T>\nstruct Owner {\n    T* operator->() const;\n    T* get() const;\n    void reset();\n};\n\nstruct Cursor {\n    int x;\n    void reset();\n    Point* operator->() const;\n};\n\ntemplate <class T>\nstruct Range {\n    T& front();\n};\n\ntemplate <class F>\nstruct Map {\n    F f;\n};\n\ntemplate <class F>\nMap<F> map(F f);\n\ntemplate <class T, class F>\nauto operator|(Range<T> range, Map<F> stage) -> Range<decltype(stage.f(range.front()))>;\n\ntemplate <class T>\nstruct Handle {\n    Point* operator->() const;\n    void keep() &;\n    void take() &&;\n};\n\ntemplate <class T>\nvoid hold() {\n    Handle<T>{}.;\n}\n\ntemplate <class K>\nstruct Table {\n    Point*& operator[](const K& key);\n};\n\ntemplate <class K>\nvoid lookup(Table<K>& table, const K& key) {\n    table[key].;\n}\n\ntemplate <class T>\nvoid touch(T& value) {\n    value.;\n}\n\ntemplate <class T>\nvoid inspect(T& value) {\n    value.;\n}\n\ntemplate <class T>\nvoid show(T& value) {\n    value.;\n}\n\ntemplate <class T>\nvoid move(T& value) {\n    value.;\n}\n\ntemplate <class T>\nvoid clear(T& value) {\n    value.;\n}\n\nvoid use(Point* point, Pixel* pixel, Owner<Pixel> owner, Owner<Point> held, Cursor cursor, Range<Point> points) {\n    auto offset = [](auto p) { return p.; };\n    offset(point);\n    auto shade = [](auto p) { return p.; };\n    shade(owner);\n    auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p.; });\n    touch(point);\n    touch(pixel);\n    inspect(point);\n    inspect(owner);\n    show(point);\n    show(*point);\n    move(cursor);\n    move(point);\n    clear(cursor);\n    clear(held);\n}\n",
+      "markers": [
+        {
+          "name": "temporary",
+          "begin": 699,
+          "end": 699,
+          "range": false
+        },
+        {
+          "name": "uninstantiated",
+          "begin": 859,
+          "end": 859,
+          "range": false
+        },
+        {
+          "name": "two_pointers",
+          "begin": 916,
+          "end": 916,
+          "range": false
+        },
+        {
+          "name": "pointer_and_owner",
+          "begin": 975,
+          "end": 975,
+          "range": false
+        },
+        {
+          "name": "pointer_and_object",
+          "begin": 1031,
+          "end": 1031,
+          "range": false
+        },
+        {
+          "name": "own_and_reached",
+          "begin": 1087,
+          "end": 1087,
+          "range": false
+        },
+        {
+          "name": "both_ways",
+          "begin": 1144,
+          "end": 1144,
+          "range": false
+        },
+        {
+          "name": "pointer",
+          "begin": 1303,
+          "end": 1303,
+          "range": false
+        },
+        {
+          "name": "owner",
+          "begin": 1366,
+          "end": 1366,
+          "range": false
+        },
+        {
+          "name": "pipeline",
+          "begin": 1475,
+          "end": 1475,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "default",
+      "blocks": [
+        {
+          "label": "temporary",
+          "marker": "temporary",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "take() &&",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "take()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                },
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "Handle<T>{}⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 49,
+                            "character": 15
+                          },
+                          "end": {
+                            "line": 49,
+                            "character": 16
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "Handle<T>{}⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 49,
+                            "character": 15
+                          },
+                          "end": {
+                            "line": 49,
+                            "character": 16
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "Handle<T>{}⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 49,
+                            "character": 15
+                          },
+                          "end": {
+                            "line": 49,
+                            "character": 16
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "uninstantiated",
+          "marker": "uninstantiated",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "table[key]⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 59,
+                            "character": 14
+                          },
+                          "end": {
+                            "line": 59,
+                            "character": 15
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "table[key]⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 59,
+                            "character": 14
+                          },
+                          "end": {
+                            "line": 59,
+                            "character": 15
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "table[key]⟦.⟧;",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 59,
+                            "character": 14
+                          },
+                          "end": {
+                            "line": 59,
+                            "character": 15
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "two_pointers",
+          "marker": "two_pointers",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 64,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 64,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pointer_and_owner",
+          "marker": "pointer_and_owner",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 69,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 69,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pointer_and_object",
+          "marker": "pointer_and_object",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "own_and_reached",
+          "marker": "own_and_reached",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 79,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 79,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 79,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 79,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 79,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 79,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "both_ways",
+          "marker": "both_ways",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                },
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 84,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 84,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 84,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 84,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "value⟦.⟧; @+0",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 84,
+                            "character": 9
+                          },
+                          "end": {
+                            "line": 84,
+                            "character": 10
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pointer",
+          "marker": "pointer",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 88,
+                            "character": 39
+                          },
+                          "end": {
+                            "line": 88,
+                            "character": 40
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 88,
+                            "character": 39
+                          },
+                          "end": {
+                            "line": 88,
+                            "character": 40
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 88,
+                            "character": 39
+                          },
+                          "end": {
+                            "line": 88,
+                            "character": 40
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "owner",
+          "marker": "owner",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()"
+                },
+                {
+                  "label": "get() const",
+                  "kind": "Method",
+                  "detail": "Pixel *",
+                  "insert": "get()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                },
+                {
+                  "label": "color",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "color",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 90,
+                            "character": 38
+                          },
+                          "end": {
+                            "line": 90,
+                            "character": 39
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 90,
+                            "character": 38
+                          },
+                          "end": {
+                            "line": 90,
+                            "character": 39
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pipeline",
+          "marker": "pipeline",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 92,
+                            "character": 85
+                          },
+                          "end": {
+                            "line": 92,
+                            "character": 86
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "x",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "x",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 92,
+                            "character": 85
+                          },
+                          "end": {
+                            "line": 92,
+                            "character": 86
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                },
+                {
+                  "label": "y",
+                  "kind": "Field",
+                  "detail": "int",
+                  "insert": "y",
+                  "edits": [
+                    {
+                      "at": {
+                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                        "path": "main.cpp",
+                        "range": {
+                          "start": {
+                            "line": 92,
+                            "character": 85
+                          },
+                          "end": {
+                            "line": 92,
+                            "character": 86
+                          }
+                        }
+                      },
+                      "text": "->"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "configured",
+      "config": {
+        "code_completion": {
+          "dot_to_arrow": false
+        }
+      },
+      "blocks": [
+        {
+          "label": "temporary",
+          "marker": "temporary",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "take() &&",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "take()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "uninstantiated",
+          "marker": "uninstantiated",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "two_pointers",
+          "marker": "two_pointers",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "pointer_and_owner",
+          "marker": "pointer_and_owner",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "pointer_and_object",
+          "marker": "pointer_and_object",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "own_and_reached",
+          "marker": "own_and_reached",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "both_ways",
+          "marker": "both_ways",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pointer",
+          "marker": "pointer",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        },
+        {
+          "label": "owner",
+          "marker": "owner",
+          "value": {
+            "completion": {
+              "items": [
+                {
+                  "label": "reset()",
+                  "kind": "Method",
+                  "detail": "void",
+                  "insert": "reset()"
+                },
+                {
+                  "label": "get() const",
+                  "kind": "Method",
+                  "detail": "Pixel *",
+                  "insert": "get()"
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "pipeline",
+          "marker": "pipeline",
+          "value": {
+            "completion": {
+              "items": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
