@@ -1,0 +1,110 @@
+{
+  "id": "code_actions/extract_variable/03_macro_argument",
+  "topic": "code_actions",
+  "subtopic": "extract_variable",
+  "title": "Inside macro arguments",
+  "summary": "An expression in a macro's argument is extracted to before the statement invoking the macro",
+  "prose": "The macro must use the argument once and neither stringize nor paste it, as `ADD` does here; where `MAX` evaluates it twice, or `CHECK` prints it, the variable would change what the program does.",
+  "status": "supported",
+  "issues": [
+    "clangd#1197"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Point {\n    int x();\n    int y();\n};\n\n#define ADD(a, b) a + b\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define SQUARE(x) ((x) * (x))\n#define CHECK(condition)                                                                           \\\n    do {                                                                                           \\\n        if(!(condition))                                                                           \\\n            fail(#condition);                                                                      \\\n    } while(0)\n\nvoid fail(const char* message);\n\nint f(Point p) {\n    int sum = ADD(p.x(), p.y());\n    int most = MAX(p.x(), 0);\n    CHECK(p.y() > 0);\n    int area = SQUARE(sum) + 1;\n    return ADD(sum, most) * 2 + area;\n}\n",
+      "markers": [
+        {
+          "name": "argument",
+          "begin": 629,
+          "end": 634,
+          "range": true
+        },
+        {
+          "name": "twice",
+          "begin": 663,
+          "end": 668,
+          "range": true
+        },
+        {
+          "name": "stringized",
+          "begin": 684,
+          "end": 689,
+          "range": true
+        },
+        {
+          "name": "expansion",
+          "begin": 711,
+          "end": 722,
+          "range": true
+        },
+        {
+          "name": "partial",
+          "begin": 739,
+          "end": 753,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "argument",
+          "marker": "argument",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int f(Point p) {\n-    int sum = ADD(p.x(), p.y());\n+    auto extracted = p.x();\n+    int sum = ADD(extracted, p.y());\n     int most = MAX(p.x(), 0);\n     CHECK(p.y() > 0);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "twice",
+          "marker": "twice",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "stringized",
+          "marker": "stringized",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "expansion",
+          "marker": "expansion",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     int most = MAX(p.x(), 0);\n     CHECK(p.y() > 0);\n-    int area = SQUARE(sum) + 1;\n+    auto extracted = SQUARE(sum);\n+    int area = extracted + 1;\n     return ADD(sum, most) * 2 + area;\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "partial",
+          "marker": "partial",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}

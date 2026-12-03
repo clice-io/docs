@@ -1,0 +1,93 @@
+{
+  "id": "code_actions/extract_variable/01_extract_expression",
+  "topic": "code_actions",
+  "subtopic": "extract_variable",
+  "title": "Extract a variable",
+  "summary": "A selected expression becomes a variable declared right before the statement that uses it",
+  "prose": "A value is copied into the variable; an object the expression names, such as an array element, is bound by reference, so that writing through the variable still writes the element.",
+  "status": "supported",
+  "issues": [
+    "clangd#446"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Grid {\n    int cells[16];\n    int width;\n};\n\nint area(int width, int height);\n\nint f(Grid& grid, int row, int column) {\n    grid.cells[row * grid.width + column] = 1;\n    grid.cells[row * grid.width] += 2;\n    return area(grid.width * 2, row);\n}\n",
+      "markers": [
+        {
+          "name": "value",
+          "begin": 142,
+          "end": 167,
+          "range": true
+        },
+        {
+          "name": "element",
+          "begin": 178,
+          "end": 206,
+          "range": true
+        },
+        {
+          "name": "argument",
+          "begin": 229,
+          "end": 243,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "value",
+          "marker": "value",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int f(Grid& grid, int row, int column) {\n-    grid.cells[row * grid.width + column] = 1;\n+    auto extracted = row * grid.width + column;\n+    grid.cells[extracted] = 1;\n     grid.cells[row * grid.width] += 2;\n     return area(grid.width * 2, row);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "element",
+          "marker": "element",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int f(Grid& grid, int row, int column) {\n     grid.cells[row * grid.width + column] = 1;\n-    grid.cells[row * grid.width] += 2;\n+    auto& extracted = grid.cells[row * grid.width];\n+    extracted += 2;\n     return area(grid.width * 2, row);\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "argument",
+          "marker": "argument",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     grid.cells[row * grid.width + column] = 1;\n     grid.cells[row * grid.width] += 2;\n-    return area(grid.width * 2, row);\n+    auto extracted = grid.width * 2;\n+    return area(extracted, row);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

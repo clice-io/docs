@@ -1,0 +1,57 @@
+{
+  "id": "code_actions/macro/09_one_level",
+  "topic": "code_actions",
+  "subtopic": "macro",
+  "title": "Expand a macro one level",
+  "summary": "A macro invocation can also be replaced by its own body alone, the macros that body invokes left as written",
+  "prose": "The arguments are put in as written, not expanded first as the preprocessor does, and stringized and pasted as the body says.",
+  "status": "supported",
+  "issues": [
+    "clangd#820"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "void report(const char* message, const char* file, int line);\n\n#define ASSERT(condition, message)                                                                 \\\n    do {                                                                                           \\\n        if(!(condition))                                                                           \\\n            report(message, __FILE__, __LINE__);                                                   \\\n    } while(0)\n#define CHECK_POSITIVE(value) ASSERT((value) > 0, #value \" must be positive\")\n\nvoid f(int count) {\n    CHECK_POSITIVE(count);\n}\n",
+      "markers": [
+        {
+          "name": "check",
+          "begin": 585,
+          "end": 585,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "check",
+          "marker": "check",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.inline.macro",
+                "title": "Expand macro 'CHECK_POSITIVE'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void f(int count) {\n-    CHECK_POSITIVE(count);\n+    do { if (!((count) > 0)) report(\"count\" \" must be positive\", \"${WS}/main.cpp\", 11); } while (0);\n }"
+                }
+              },
+              {
+                "kind": "refactor.inline.macroOneLevel",
+                "title": "Expand macro 'CHECK_POSITIVE' one level",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void f(int count) {\n-    CHECK_POSITIVE(count);\n+    ASSERT((count) > 0, \"count\" \" must be positive\");\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

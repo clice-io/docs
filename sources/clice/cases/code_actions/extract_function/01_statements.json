@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/extract_function/01_statements",
+  "topic": "code_actions",
+  "subtopic": "extract_function",
+  "title": "Extract statements into a function",
+  "summary": "Selected statements become a function declared before the enclosing one, and a call replaces them",
+  "prose": "What the statements read of the enclosing function become parameters, in the order they are declared: a number or a pointer is passed by value, anything else by reference to const, and what the statements write by reference.",
+  "status": "supported",
+  "issues": [
+    "clangd#698"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int score(int value);\n\nint total(const int* values, int count) {\n    int sum = 0;\n    for(int i = 0; i < count; i += 1) {\n        sum += score(values[i]);\n    }\n    return sum;\n}\n",
+      "markers": [
+        {
+          "name": "loop",
+          "begin": 86,
+          "end": 160,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "loop",
+          "marker": "loop",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int score(int value);\n\n-int total(const int* values, int count) {\n-    int sum = 0;\n+static void extracted(const int* values, int count, int& sum) {\n     for(int i = 0; i < count; i += 1) {\n         sum += score(values[i]);\n     }\n+}\n+\n+int total(const int* values, int count) {\n+    int sum = 0;\n+    extracted(values, count, sum);\n     return sum;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

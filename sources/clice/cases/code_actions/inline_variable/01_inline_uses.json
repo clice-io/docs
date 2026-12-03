@@ -1,0 +1,71 @@
+{
+  "id": "code_actions/inline_variable/01_inline_uses",
+  "topic": "code_actions",
+  "subtopic": "inline_variable",
+  "title": "Inline a variable",
+  "summary": "A local variable's uses are replaced by its initializer, and its declaration is removed",
+  "prose": "The action is offered on the declaration and on any use. An initializer that calls nothing can replace any number of uses while nothing it reads changes; parentheses keep its operators together where it lands.",
+  "status": "supported",
+  "issues": [
+    "clangd#446"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int f(int width, int height) {\n    int area = width * height;\n    int doubled = area * 2;\n    return area + doubled;\n}\n",
+      "markers": [
+        {
+          "name": "declaration",
+          "begin": 39,
+          "end": 39,
+          "range": false
+        },
+        {
+          "name": "use",
+          "begin": 101,
+          "end": 101,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "declaration",
+          "marker": "declaration",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.inline.variable",
+                "title": "Inline variable 'area'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int f(int width, int height) {\n-    int area = width * height;\n-    int doubled = area * 2;\n-    return area + doubled;\n+    int doubled = (width * height) * 2;\n+    return (width * height) + doubled;\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "use",
+          "marker": "use",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.inline.variable",
+                "title": "Inline variable 'area'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int f(int width, int height) {\n-    int area = width * height;\n-    int doubled = area * 2;\n-    return area + doubled;\n+    int doubled = (width * height) * 2;\n+    return (width * height) + doubled;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

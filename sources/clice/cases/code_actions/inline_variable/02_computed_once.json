@@ -1,0 +1,73 @@
+{
+  "id": "code_actions/inline_variable/02_computed_once",
+  "topic": "code_actions",
+  "subtopic": "inline_variable",
+  "title": "Calls stay computed once",
+  "summary": "An initializer that calls a function is inlined only into a single use in the next statement",
+  "prose": "Inlined anywhere else, the call would run more than once, or after code it ran before.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int read_value();\nint scale(int value);\n\nvoid f() {\n    int value = read_value();\n    scale(value);\n}\n\nvoid g() {\n    int value = read_value();\n    scale(value);\n    scale(value);\n}\n\nvoid h(int x) {\n    int value = read_value();\n    scale(x);\n    scale(value);\n}\n",
+      "markers": [
+        {
+          "name": "once",
+          "begin": 60,
+          "end": 60,
+          "range": false
+        },
+        {
+          "name": "twice",
+          "begin": 122,
+          "end": 122,
+          "range": false
+        },
+        {
+          "name": "later",
+          "begin": 207,
+          "end": 207,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "once",
+          "marker": "once",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.inline.variable",
+                "title": "Inline variable 'value'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void f() {\n-    int value = read_value();\n-    scale(value);\n+    scale(read_value());\n }\n"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "twice",
+          "marker": "twice",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "later",
+          "marker": "later",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}
