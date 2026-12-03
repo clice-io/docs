@@ -1,0 +1,71 @@
+{
+  "id": "code_actions/extract_function/03_return_values",
+  "topic": "code_actions",
+  "subtopic": "extract_function",
+  "title": "Statements that return",
+  "summary": "Statements returning on every path move whole, and the call returns what the new function returns",
+  "prose": "The new function has the enclosing one's return type as written: an `auto` stays `auto`, so the type is deduced from the same expressions.",
+  "status": "supported",
+  "issues": [
+    "clangd#653"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Items {\n    unsigned long count() const;\n};\n\nauto measure(const Items& items, bool empty_ok) {\n    if(empty_ok) {\n        return items.count();\n    }\n    return items.count() + 1;\n}\n\nint classify(int x) {\n    if(x < 0) {\n        return -1;\n    } else {\n        return 1;\n    }\n}\n",
+      "markers": [
+        {
+          "name": "tail",
+          "begin": 106,
+          "end": 186,
+          "range": true
+        },
+        {
+          "name": "branches",
+          "begin": 216,
+          "end": 283,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "tail",
+          "marker": "tail",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " };\n\n-auto measure(const Items& items, bool empty_ok) {\n+static auto extracted(const Items& items, bool empty_ok) {\n     if(empty_ok) {\n         return items.count();\n…\n }\n\n+auto measure(const Items& items, bool empty_ok) {\n+    return extracted(items, empty_ok);\n+}\n+\n int classify(int x) {\n     if(x < 0) {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "branches",
+          "marker": "branches",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-int classify(int x) {\n+static int extracted(int x) {\n     if(x < 0) {\n         return -1;\n…\n     }\n }\n+\n+int classify(int x) {\n+    return extracted(x);\n+}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

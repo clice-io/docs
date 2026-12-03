@@ -1,0 +1,79 @@
+{
+  "id": "code_actions/extract_variable/02_all_occurrences",
+  "topic": "code_actions",
+  "subtopic": "extract_variable",
+  "title": "Replace every occurrence",
+  "summary": "When the block repeats the expression, one variable can replace every occurrence of it",
+  "prose": "This is offered where every occurrence has the same value: the expression calls nothing, and nothing it reads is written between the first occurrence and the last.",
+  "status": "supported",
+  "issues": [
+    "clangd#924"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int scale(int value);\n\nint f(int x, int y) {\n    int a = (x + y) * 2;\n    int b = scale(x + y);\n    if(a > b) {\n        return x + y;\n    }\n    return a + b;\n}\n\nint g(int x, int y) {\n    int a = (x + y) * 3;\n    x += 1;\n    return a + (x + y);\n}\n",
+      "markers": [
+        {
+          "name": "repeated",
+          "begin": 58,
+          "end": 63,
+          "range": true
+        },
+        {
+          "name": "changed",
+          "begin": 196,
+          "end": 201,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "repeated",
+          "marker": "repeated",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int f(int x, int y) {\n-    int a = (x + y) * 2;\n+    auto extracted = x + y;\n+    int a = (extracted) * 2;\n     int b = scale(x + y);\n     if(a > b) {"
+                }
+              },
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract 3 occurrences into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int f(int x, int y) {\n-    int a = (x + y) * 2;\n-    int b = scale(x + y);\n+    auto extracted = x + y;\n+    int a = (extracted) * 2;\n+    int b = scale(extracted);\n     if(a > b) {\n-        return x + y;\n+        return extracted;\n     }\n     return a + b;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "changed",
+          "marker": "changed",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.variable",
+                "title": "Extract into variable 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int g(int x, int y) {\n-    int a = (x + y) * 3;\n+    auto extracted = x + y;\n+    int a = (extracted) * 3;\n     x += 1;\n     return a + (x + y);"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,14 @@
                 "edits": {
                   "main.cpp": "\n int f(int n) {\n-    return QUAD(n);\n+    return ((((n) + (n))) + (((n) + (n))));\n }"
                 }
+              },
+              {
+                "kind": "refactor.inline.macroOneLevel",
+                "title": "Expand macro 'QUAD' one level",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int f(int n) {\n-    return QUAD(n);\n+    return TWICE(TWICE(n));\n }"
+                }
               }
             ]
           }

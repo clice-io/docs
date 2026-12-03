@@ -1,0 +1,60 @@
+{
+  "id": "code_actions/inline_variable/04_references",
+  "topic": "code_actions",
+  "subtopic": "inline_variable",
+  "title": "References inline as their object",
+  "summary": "A reference is replaced by the expression naming its object, writes through it included",
+  "prose": "That expression must keep naming the same object at every use.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Pair {\n    int first;\n    int second;\n};\n\nvoid f(Pair& pair, int index) {\n    int values[4] = {};\n    auto& slot = values[index];\n    slot = pair.first;\n    slot += pair.second;\n    const int& first = pair.first;\n    pair.second = first;\n}\n",
+      "markers": [
+        {
+          "name": "slot",
+          "begin": 115,
+          "end": 115,
+          "range": false
+        },
+        {
+          "name": "alias",
+          "begin": 200,
+          "end": 200,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "slot",
+          "marker": "slot",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.inline.variable",
+                "title": "Inline variable 'slot'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " void f(Pair& pair, int index) {\n     int values[4] = {};\n-    auto& slot = values[index];\n-    slot = pair.first;\n-    slot += pair.second;\n+    values[index] = pair.first;\n+    values[index] += pair.second;\n     const int& first = pair.first;\n     pair.second = first;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "alias",
+          "marker": "alias",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}

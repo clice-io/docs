@@ -1,0 +1,69 @@
+{
+  "id": "code_actions/extract_function/04_members",
+  "topic": "code_actions",
+  "subtopic": "extract_function",
+  "title": "Code using its class",
+  "summary": "Code using the object or the names of its class becomes a private member of that class",
+  "prose": "A member written in the class is defined there; one defined out of line gets a declaration in the class and a definition before it. The new member is `const` where the enclosing one is.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "class Counter {\npublic:\n    void add(int amount) {\n        total += amount;\n        calls += 1;\n    }\n\n    int average() const;\n\nprivate:\n    int total = 0;\n    int calls = 0;\n};\n\nint Counter::average() const {\n    return total / (calls + 1);\n}\n",
+      "markers": [
+        {
+          "name": "in_class",
+          "begin": 59,
+          "end": 95,
+          "range": true
+        },
+        {
+          "name": "out_of_line",
+          "begin": 222,
+          "end": 241,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "in_class",
+          "marker": "in_class",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " public:\n     void add(int amount) {\n-        total += amount;\n-        calls += 1;\n+        extracted(amount);\n     }\n\n…\n     int total = 0;\n     int calls = 0;\n+    void extracted(int amount) {\n+        total += amount;\n+        calls += 1;\n+    }\n };\n"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "out_of_line",
+          "marker": "out_of_line",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     int total = 0;\n     int calls = 0;\n+    int extracted() const;\n };\n\n-int Counter::average() const {\n+int Counter::extracted() const {\n     return total / (calls + 1);\n }\n+\n+int Counter::average() const {\n+    return extracted();\n+}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

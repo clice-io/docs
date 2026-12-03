@@ -1,0 +1,93 @@
+{
+  "id": "code_actions/extract_function/02_expression",
+  "topic": "code_actions",
+  "subtopic": "extract_function",
+  "title": "Expression into a function",
+  "summary": "A selected expression becomes a function returning its value, called where the expression was",
+  "prose": "An expression naming an object, rather than computing a value, is returned by reference.",
+  "status": "supported",
+  "issues": [
+    "clangd#698"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Size {\n    int width;\n    int height;\n};\n\nbool fits(Size outer, Size inner) {\n    return inner.width <= outer.width && inner.height <= outer.height;\n}\n\nint& cell(int* cells, int row, int width) {\n    return cells[row * width];\n}\n\nint& larger(int& a, int& b) {\n    return a > b ? a : b;\n}\n",
+      "markers": [
+        {
+          "name": "check",
+          "begin": 96,
+          "end": 154,
+          "range": true
+        },
+        {
+          "name": "element",
+          "begin": 214,
+          "end": 232,
+          "range": true
+        },
+        {
+          "name": "either",
+          "begin": 278,
+          "end": 291,
+          "range": true
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "check",
+          "marker": "check",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " };\n\n-bool fits(Size outer, Size inner) {\n+static bool extracted(const Size& outer, const Size& inner) {\n     return inner.width <= outer.width && inner.height <= outer.height;\n }\n\n+bool fits(Size outer, Size inner) {\n+    return extracted(outer, inner);\n+}\n+\n int& cell(int* cells, int row, int width) {\n     return cells[row * width];"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "element",
+          "marker": "element",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-int& cell(int* cells, int row, int width) {\n+static int& extracted(int* cells, int row, int width) {\n     return cells[row * width];\n }\n\n+int& cell(int* cells, int row, int width) {\n+    return extracted(cells, row, width);\n+}\n+\n int& larger(int& a, int& b) {\n     return a > b ? a : b;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "either",
+          "marker": "either",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.extract.function",
+                "title": "Extract into function 'extracted'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-int& larger(int& a, int& b) {\n+static int& extracted(int& a, int& b) {\n     return a > b ? a : b;\n }\n+\n+int& larger(int& a, int& b) {\n+    return extracted(a, b);\n+}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
