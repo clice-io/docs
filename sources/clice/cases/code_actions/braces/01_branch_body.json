@@ -1,0 +1,113 @@
+{
+  "id": "code_actions/braces/01_branch_body",
+  "topic": "code_actions",
+  "subtopic": "braces",
+  "title": "Braces around one statement",
+  "summary": "The braces around the single statement of an `if`, `else`, `for` or `while` can be removed",
+  "prose": "The action is offered on the braces and on the keyword the block belongs to; the statement keeps its own lines.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "void step();\nvoid rest();\n\nvoid run(bool ready, int count) {\n    if (ready) {\n        step();\n    } else {\n        rest();\n    }\n    for (int i = 0; i < count; i += 1) {\n        step();\n    }\n    while (count > 0) {\n        count -= 1;\n    }\n}\n",
+      "markers": [
+        {
+          "name": "if",
+          "begin": 65,
+          "end": 65,
+          "range": false
+        },
+        {
+          "name": "else",
+          "begin": 100,
+          "end": 100,
+          "range": false
+        },
+        {
+          "name": "brace",
+          "begin": 168,
+          "end": 168,
+          "range": false
+        },
+        {
+          "name": "while",
+          "begin": 196,
+          "end": 196,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "if",
+          "marker": "if",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void run(bool ready, int count) {\n-    if (ready) {\n+    if (ready)\n         step();\n-    } else {\n+    else {\n         rest();\n     }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "else",
+          "marker": "else",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (ready) {\n         step();\n-    } else {\n+    } else\n         rest();\n-    }\n     for (int i = 0; i < count; i += 1) {\n         step();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "brace",
+          "marker": "brace",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "         rest();\n     }\n-    for (int i = 0; i < count; i += 1) {\n+    for (int i = 0; i < count; i += 1)\n         step();\n-    }\n     while (count > 0) {\n         count -= 1;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "while",
+          "marker": "while",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "         step();\n     }\n-    while (count > 0) {\n+    while (count > 0)\n         count -= 1;\n-    }\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "code_actions/if_branches/01_swap_branches",
+  "topic": "code_actions",
+  "subtopic": "if_branches",
+  "title": "Swap the branches",
+  "summary": "An `if` with an `else` trades its two branches and takes the negated condition",
+  "prose": "The action is offered on the `if` up to its closing parenthesis and on the `else`; each branch moves with its layout and the comments inside it.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int load();\nvoid save(int value);\nvoid reset();\n\nvoid sync(bool dirty) {\n    if (dirty) {\n        // write back first\n        save(load());\n    } else {\n        reset();\n    }\n    if (dirty) save(1); else reset();\n}\n",
+      "markers": [
+        {
+          "name": "blocks",
+          "begin": 77,
+          "end": 77,
+          "range": false
+        },
+        {
+          "name": "condition",
+          "begin": 184,
+          "end": 184,
+          "range": false
+        },
+        {
+          "name": "statements",
+          "begin": 200,
+          "end": 200,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "blocks",
+          "marker": "blocks",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void sync(bool dirty) {\n-    if (dirty) {\n+    if (!dirty) {\n+        reset();\n+    } else {\n         // write back first\n         save(load());\n-    } else {\n-        reset();\n     }\n     if (dirty) save(1); else reset();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "condition",
+          "marker": "condition",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "         reset();\n     }\n-    if (dirty) save(1); else reset();\n+    if (!dirty) reset(); else save(1);\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "statements",
+          "marker": "statements",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "         reset();\n     }\n-    if (dirty) save(1); else reset();\n+    if (!dirty) reset(); else save(1);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

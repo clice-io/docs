@@ -1,0 +1,82 @@
+{
+  "id": "code_actions/raw_strings/01_to_raw",
+  "topic": "code_actions",
+  "subtopic": "raw_strings",
+  "title": "Escaped to raw string",
+  "summary": "A string literal with simple escape sequences becomes a raw string literal holding the same characters",
+  "prose": "A `\\n` becomes a line break and a `\\t` a tab inside the raw literal, and `\\\\`, `\\\"`, `\\'` and `\\?` lose their backslash. A literal without escapes is left alone, and so is one with any other escape: a numeric or universal character, a `\\r`, a line splice.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "const char* pattern = \"\\\\d+\\\\.\\\\d+\";\nconst char* message = \"say \\\"hi\\\"\\n\\tand leave\";\nconst char* plain = \"no escapes\";\n",
+      "markers": [
+        {
+          "name": "regex",
+          "begin": 22,
+          "end": 22,
+          "range": false
+        },
+        {
+          "name": "quotes",
+          "begin": 59,
+          "end": 59,
+          "range": false
+        },
+        {
+          "name": "plain",
+          "begin": 106,
+          "end": 106,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "regex",
+          "marker": "regex",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.toggleRawString",
+                "title": "Convert to raw string literal",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "-const char* pattern = \"\\\\d+\\\\.\\\\d+\";\n+const char* pattern = R\"(\\d+\\.\\d+)\";\n const char* message = \"say \\\"hi\\\"\\n\\tand leave\";\n const char* plain = \"no escapes\";"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "quotes",
+          "marker": "quotes",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.toggleRawString",
+                "title": "Convert to raw string literal",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " const char* pattern = \"\\\\d+\\\\.\\\\d+\";\n-const char* message = \"say \\\"hi\\\"\\n\\tand leave\";\n+const char* message = R\"(say \"hi\"\n+\tand leave)\";\n const char* plain = \"no escapes\";"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "plain",
+          "marker": "plain",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}

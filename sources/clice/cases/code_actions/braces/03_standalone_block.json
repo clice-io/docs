@@ -1,0 +1,82 @@
+{
+  "id": "code_actions/braces/03_standalone_block",
+  "topic": "code_actions",
+  "subtopic": "braces",
+  "title": "Standalone blocks",
+  "summary": "A block standing among other statements gives its statements to the code around it",
+  "prose": "Among other statements its lines move out to the block's own indentation; under a `case` label they stay under the label. A block declaring something keeps its braces, which end the declaration's scope and lifetime.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "void step();\n\nint run(int kind) {\n    step();\n    {\n        step();\n        step();\n    }\n    {\n        int local = kind;\n        step();\n    }\n    switch (kind) {\n    case 1: {\n        step();\n        break;\n    }\n    }\n    return kind;\n}\n",
+      "markers": [
+        {
+          "name": "block",
+          "begin": 50,
+          "end": 50,
+          "range": false
+        },
+        {
+          "name": "declaring",
+          "begin": 94,
+          "end": 94,
+          "range": false
+        },
+        {
+          "name": "case",
+          "begin": 176,
+          "end": 176,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "block",
+          "marker": "block",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int run(int kind) {\n     step();\n+    step();\n+    step();\n     {\n-        step();\n-        step();\n-    }\n-    {\n         int local = kind;\n         step();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "declaring",
+          "marker": "declaring",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "case",
+          "marker": "case",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeBraces",
+                "title": "Remove braces",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     }\n     switch (kind) {\n-    case 1: {\n+    case 1:\n         step();\n         break;\n     }\n-    }\n     return kind;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
