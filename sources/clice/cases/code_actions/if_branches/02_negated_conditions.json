@@ -1,0 +1,245 @@
+{
+  "id": "code_actions/if_branches/02_negated_conditions",
+  "topic": "code_actions",
+  "subtopic": "if_branches",
+  "title": "Negated conditions",
+  "summary": "The condition is negated in its shortest form",
+  "prose": "A leading `!` is dropped and a built-in comparison turns into its opposite. Any other condition is negated with a `!`, parenthesized when it needs it.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Name {\n    bool operator==(const Name&) const;\n};\n\nvoid yes();\nvoid no();\n\nvoid check(int count, double ratio, int* slot, bool ready, Name a, Name b) {\n    if (count == 0) yes(); else no();\n    if (count < 10) yes(); else no();\n    if (ratio < 0.5) yes(); else no();\n    if (slot == nullptr) yes(); else no();\n    if (!ready) yes(); else no();\n    if (!(count == 0 || ready)) yes(); else no();\n    if (ready && slot) yes(); else no();\n    if (slot[0]) yes(); else no();\n    if (!(count = *slot)) yes(); else no();\n    if (a == b) yes(); else no();\n}\n",
+      "markers": [
+        {
+          "name": "equal",
+          "begin": 163,
+          "end": 163,
+          "range": false
+        },
+        {
+          "name": "less",
+          "begin": 201,
+          "end": 201,
+          "range": false
+        },
+        {
+          "name": "floating",
+          "begin": 239,
+          "end": 239,
+          "range": false
+        },
+        {
+          "name": "pointer",
+          "begin": 278,
+          "end": 278,
+          "range": false
+        },
+        {
+          "name": "negated",
+          "begin": 321,
+          "end": 321,
+          "range": false
+        },
+        {
+          "name": "negated_group",
+          "begin": 355,
+          "end": 355,
+          "range": false
+        },
+        {
+          "name": "logical",
+          "begin": 405,
+          "end": 405,
+          "range": false
+        },
+        {
+          "name": "call",
+          "begin": 446,
+          "end": 446,
+          "range": false
+        },
+        {
+          "name": "assignment",
+          "begin": 481,
+          "end": 481,
+          "range": false
+        },
+        {
+          "name": "overloaded",
+          "begin": 525,
+          "end": 525,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "equal",
+          "marker": "equal",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void check(int count, double ratio, int* slot, bool ready, Name a, Name b) {\n-    if (count == 0) yes(); else no();\n+    if (count != 0) no(); else yes();\n     if (count < 10) yes(); else no();\n     if (ratio < 0.5) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "less",
+          "marker": "less",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " void check(int count, double ratio, int* slot, bool ready, Name a, Name b) {\n     if (count == 0) yes(); else no();\n-    if (count < 10) yes(); else no();\n+    if (count >= 10) no(); else yes();\n     if (ratio < 0.5) yes(); else no();\n     if (slot == nullptr) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "floating",
+          "marker": "floating",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (count == 0) yes(); else no();\n     if (count < 10) yes(); else no();\n-    if (ratio < 0.5) yes(); else no();\n+    if (ratio >= 0.5) no(); else yes();\n     if (slot == nullptr) yes(); else no();\n     if (!ready) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "pointer",
+          "marker": "pointer",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (count < 10) yes(); else no();\n     if (ratio < 0.5) yes(); else no();\n-    if (slot == nullptr) yes(); else no();\n+    if (slot != nullptr) no(); else yes();\n     if (!ready) yes(); else no();\n     if (!(count == 0 || ready)) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "negated",
+          "marker": "negated",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (ratio < 0.5) yes(); else no();\n     if (slot == nullptr) yes(); else no();\n-    if (!ready) yes(); else no();\n+    if (ready) no(); else yes();\n     if (!(count == 0 || ready)) yes(); else no();\n     if (ready && slot) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "negated_group",
+          "marker": "negated_group",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (slot == nullptr) yes(); else no();\n     if (!ready) yes(); else no();\n-    if (!(count == 0 || ready)) yes(); else no();\n+    if (count == 0 || ready) no(); else yes();\n     if (ready && slot) yes(); else no();\n     if (slot[0]) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "logical",
+          "marker": "logical",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (!ready) yes(); else no();\n     if (!(count == 0 || ready)) yes(); else no();\n-    if (ready && slot) yes(); else no();\n+    if (!(ready && slot)) no(); else yes();\n     if (slot[0]) yes(); else no();\n     if (!(count = *slot)) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "call",
+          "marker": "call",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (!(count == 0 || ready)) yes(); else no();\n     if (ready && slot) yes(); else no();\n-    if (slot[0]) yes(); else no();\n+    if (!slot[0]) no(); else yes();\n     if (!(count = *slot)) yes(); else no();\n     if (a == b) yes(); else no();"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "assignment",
+          "marker": "assignment",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (ready && slot) yes(); else no();\n     if (slot[0]) yes(); else no();\n-    if (!(count = *slot)) yes(); else no();\n+    if ((count = *slot)) no(); else yes();\n     if (a == b) yes(); else no();\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "overloaded",
+          "marker": "overloaded",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (slot[0]) yes(); else no();\n     if (!(count = *slot)) yes(); else no();\n-    if (a == b) yes(); else no();\n+    if (!(a == b)) no(); else yes();\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

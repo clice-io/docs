@@ -1,0 +1,73 @@
+{
+  "id": "code_actions/if_branches/03_else_if_chains",
+  "topic": "code_actions",
+  "subtopic": "if_branches",
+  "title": "Else-if chains",
+  "summary": "In an `else if` chain only the last `if`, the one with a plain `else`, swaps its branches",
+  "prose": "The earlier links have no single branch to trade with. An `else` that ends in an `if` without an `else` of its own is not swapped either: the `else` would move behind it and belong to it.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "void first();\nvoid second();\nvoid third();\n\nvoid pick(int value) {\n    if (value == 1) {\n        first();\n    } else if (value == 2) {\n        second();\n    } else {\n        third();\n    }\n    if (value == 1)\n        first();\n    else\n        for (; value > 0; value -= 1)\n            if (value == 2) second();\n}\n",
+      "markers": [
+        {
+          "name": "outer",
+          "begin": 71,
+          "end": 71,
+          "range": false
+        },
+        {
+          "name": "inner",
+          "begin": 117,
+          "end": 117,
+          "range": false
+        },
+        {
+          "name": "open_else",
+          "begin": 193,
+          "end": 193,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "outer",
+          "marker": "outer",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "inner",
+          "marker": "inner",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapIfBranches",
+                "title": "Swap if and else branches",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     if (value == 1) {\n         first();\n-    } else if (value == 2) {\n-        second();\n-    } else {\n+    } else if (value != 2) {\n         third();\n+    } else {\n+        second();\n     }\n     if (value == 1)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "open_else",
+          "marker": "open_else",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}
