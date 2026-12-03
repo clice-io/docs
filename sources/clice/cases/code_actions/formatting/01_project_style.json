@@ -56,6 +56,14 @@
                 "edits": {
                   "main.cpp": " };\n\n+int Shape::scale(int factor) const {}\n+\n enum class Color { Red, Green, Blue };\n"
                 }
+              },
+              {
+                "kind": "refactor.rewrite.removeFunction",
+                "title": "Remove 'scale'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " struct Shape {\n-  int scale(int factor = 1) const;\n };\n"
+                }
               }
             ]
           }

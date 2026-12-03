@@ -1,0 +1,57 @@
+{
+  "id": "code_actions/nested/01_nested_definition",
+  "topic": "code_actions",
+  "subtopic": "nested",
+  "title": "Nested function definition",
+  "summary": "A function definition written in another function's body, which the language rejects, can move out before that function or become a lambda",
+  "prose": "Moving it out is offered while its text names nothing of the function around it, and its name is free there; a macro counts as no name of the function's, whatever it expands to. The lambda captures by reference when it names anything of the scope it stands in, and nothing otherwise, so that it still converts to a function pointer; it is offered unless the function calls itself, which a lambda cannot do by its name.",
+  "status": "supported",
+  "issues": [
+    "clangd#996"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int evaluate(int input) {\n    int result = input;\n    int combine(int value) {\n        return value * 2;\n    }\n    return combine(result);\n}\n",
+      "markers": [
+        {
+          "name": "nested",
+          "begin": 58,
+          "end": 58,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "nested",
+          "marker": "nested",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Move 'combine' out of 'evaluate'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "+int combine(int value) {\n+    return value * 2;\n+}\n+\n int evaluate(int input) {\n     int result = input;\n-    int combine(int value) {\n-        return value * 2;\n-    }\n     return combine(result);\n }"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Turn 'combine' into a lambda",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int evaluate(int input) {\n     int result = input;\n-    int combine(int value) {\n+    auto combine = [](int value) -> int {\n         return value * 2;\n-    }\n+    };\n     return combine(result);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "code_actions/scopify/02_conversions",
+  "topic": "code_actions",
+  "subtopic": "scopify",
+  "title": "Conversions keep an enum",
+  "summary": "An enum whose values the code converts to an integer stays unscoped: the action says where it is converted",
+  "prose": "A scoped enum converts to nothing implicitly, so `Read | Write` and `flag == 1` would no longer compile. Uses in other files are found through the project's index, which tells their places but not what they do with the values: an enum other files use is not converted either.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "enum Flag { Read = 1, Write = 2 };\n\nint mask() {\n    return Read | Write;\n}\n\nbool readable(Flag flag) {\n    return flag == 1;\n}\n",
+      "markers": [
+        {
+          "name": "enum",
+          "begin": 5,
+          "end": 5,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "enum",
+          "marker": "enum",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.scopifyEnum",
+                "title": "Convert 'Flag' to a scoped enum",
+                "disabled": "'Flag' converts to another type on lines 4, 8"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

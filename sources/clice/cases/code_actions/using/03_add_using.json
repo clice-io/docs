@@ -1,0 +1,47 @@
+{
+  "id": "code_actions/using/03_add_using",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Add a using-declaration",
+  "summary": "A qualified name gets a using-declaration, and the qualifier goes from the name at the cursor",
+  "prose": "The using-declaration goes after the file's last one before the use, else before the declaration holding the use. A header's global scope takes none: it would reach every file including the header.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\nstruct Point {\n    int x;\n};\n\nstruct Line {\n    Point from;\n};\n\n}  // namespace geo\n\nint walk() {\n    geo::Line line{{0}};\n    geo::Line other{{1}};\n    return line.from.x + other.from.x;\n}\n",
+      "markers": [
+        {
+          "name": "qualified",
+          "begin": 119,
+          "end": 119,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "qualified",
+          "marker": "qualified",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.addUsing",
+                "title": "Add a using-declaration for 'geo::Line'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }  // namespace geo\n\n+using geo::Line;\n+\n int walk() {\n-    geo::Line line{{0}};\n+    Line line{{0}};\n     geo::Line other{{1}};\n     return line.from.x + other.from.x;"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

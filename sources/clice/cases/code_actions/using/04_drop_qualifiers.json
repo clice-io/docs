@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/using/04_drop_qualifiers",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Drop redundant qualifiers",
+  "summary": "On a using-declaration, the qualifiers it makes redundant after it are removed",
+  "prose": "A class's qualifier stays: `Base::f()` calls no override. Where a declaration closer to a use has the same name, the name without its qualifier finds that one instead.",
+  "status": "supported",
+  "issues": [
+    "clangd#1619"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\nstruct Point {\n    int x;\n};\n\n}  // namespace geo\n\nusing geo::Point;\n\nint walk() {\n    geo::Point start{0};\n    ::geo::Point end{1};\n    return start.x + end.x;\n}\n",
+      "markers": [
+        {
+          "name": "declaration",
+          "begin": 68,
+          "end": 68,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "declaration",
+          "marker": "declaration",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.dropQualifiers",
+                "title": "Drop the qualifiers 'using geo::Point' makes redundant",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int walk() {\n-    geo::Point start{0};\n-    ::geo::Point end{1};\n+    Point start{0};\n+    Point end{1};\n     return start.x + end.x;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

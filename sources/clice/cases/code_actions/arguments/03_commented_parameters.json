@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/arguments/03_commented_parameters",
+  "topic": "code_actions",
+  "subtopic": "arguments",
+  "title": "Names from parameter comments",
+  "summary": "A parameter left unnamed takes its name from a comment written in its place, as many headers name them",
+  "prose": "`int /* depth */` names the parameter `depth`.",
+  "status": "supported",
+  "issues": [
+    "clangd#1877"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int create_image(int /* depth */, int /* format */, char* /* data */);\n\nint draw(char* pixels) {\n    return create_image(24, 2, pixels);\n}\n",
+      "markers": [
+        {
+          "name": "call",
+          "begin": 108,
+          "end": 108,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "call",
+          "marker": "call",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.argumentComments",
+                "title": "Add argument name comments",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int draw(char* pixels) {\n-    return create_image(24, 2, pixels);\n+    return create_image(/*depth=*/24, /*format=*/2, /*data=*/pixels);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
