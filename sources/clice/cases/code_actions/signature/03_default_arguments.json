@@ -1,0 +1,141 @@
+{
+  "id": "code_actions/signature/03_default_arguments",
+  "topic": "code_actions",
+  "subtopic": "signature",
+  "title": "Default arguments",
+  "summary": "A call that leaves a parameter to its default keeps doing so where it can, and is passed the default where it no longer can",
+  "prose": "The default arguments stay on the declaration that writes them, and one written on the definition moves there. A new parameter needs a default for the calls to pass: write one, apply the action, then remove the default if you want, and the action passes it at every call.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "#include \"scale.h\"\nint main() { return scale(1) + scale(1, 3); }\n",
+      "markers": []
+    },
+    {
+      "path": "scale.cpp",
+      "text": "#include \"scale.h\"\nint scale(int value, int factor) { return value * factor; }\n",
+      "markers": []
+    },
+    {
+      "path": "scale.h",
+      "text": "#pragma once\nint scale(int value, int factor = 2);\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "inserted",
+      "blocks": [
+        {
+          "label": "actions",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'scale' everywhere",
+                "edits": {
+                  "main.cpp": " #include \"scale.h\"\n-int main() { return scale(1) + scale(1, 3); }\n+int main() { return scale(1) + scale(1, 0, 3); }",
+                  "scale.cpp": " #include \"scale.h\"\n-int scale(int value, int factor) { return value * factor; }\n+int scale(int value, int offset, int factor) { return value * factor; }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "applied",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "main.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "removed",
+      "blocks": [
+        {
+          "label": "actions",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'scale' everywhere",
+                "edits": {
+                  "main.cpp": " #include \"scale.h\"\n-int main() { return scale(1) + scale(1, 3); }\n+int main() { return scale(1, 2) + scale(1, 3); }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "applied",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "main.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "from the definition",
+      "blocks": [
+        {
+          "label": "actions",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'scale' everywhere",
+                "edits": {
+                  "scale.cpp": " #include \"scale.h\"\n-int scale(int value, int factor, int offset = 0) { return value * factor; }\n+int scale(int value, int factor, int offset) { return value * factor; }",
+                  "scale.h": " #pragma once\n-int scale(int value, int factor = 2);\n+int scale(int value, int factor = 2, int offset = 0);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "applied",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "main.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "no value",
+      "blocks": [
+        {
+          "label": "actions",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'scale' everywhere",
+                "disabled": "cannot change the signature of `scale`: the call at ${WS}/main.cpp:2 needs a value for `offset`: give it a default argument, which the calls take"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "code_actions/signature/01_parameters_everywhere",
+  "topic": "code_actions",
+  "subtopic": "signature",
+  "title": "Change a signature",
+  "summary": "Parameters edited in one declaration reach the function's other declarations and every call in the project",
+  "prose": "Reorder, add, remove, rename or retype the parameters where the function is declared, then apply the action there before saving: the definition takes the new parameters, and each call passes its arguments in the new order. A new parameter takes its default argument at the calls, which leave it out where they can.",
+  "status": "supported",
+  "issues": [
+    "clangd#460"
+  ],
+  "files": [
+    {
+      "path": "area.cpp",
+      "text": "#include \"area.h\"\nint area(int width, int height) { return width * height; }\n",
+      "markers": []
+    },
+    {
+      "path": "area.h",
+      "text": "#pragma once\nint area(int width, int height);\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "#include \"area.h\"\nint main() { return area(2, 3) + area(4, 5); }\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "test",
+      "blocks": [
+        {
+          "label": "unchanged",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "changed",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'area' everywhere",
+                "edits": {
+                  "area.cpp": " #include \"area.h\"\n-int area(int width, int height) { return width * height; }\n+int area(int height, int width, int depth) { return width * height; }",
+                  "main.cpp": " #include \"area.h\"\n-int main() { return area(2, 3) + area(4, 5); }\n+int main() { return area(3, 2) + area(5, 4); }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "applied",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "area.cpp",
+          "value": {
+            "errors": []
+          }
+        },
+        {
+          "label": "main.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}

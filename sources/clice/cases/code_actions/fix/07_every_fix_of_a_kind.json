@@ -1,0 +1,57 @@
+{
+  "id": "code_actions/fix/07_every_fix_of_a_kind",
+  "topic": "code_actions",
+  "subtopic": "fix",
+  "title": "Every fix of a kind",
+  "summary": "Beside a diagnostic's fix, another fixes every diagnostic of its kind in the file at once",
+  "prose": "Here the two unused namespace aliases go, and the extra tokens after `#endif`, of another kind, stay.",
+  "status": "supported",
+  "issues": [
+    "clangd#830"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace detail {\nint value;\n}\n\nnamespace first = detail;\nnamespace second = detail;\n\n#if 1\nint answer() { return 42; }\n#endif ANSWER\n",
+      "markers": [
+        {
+          "name": "first",
+          "begin": 43,
+          "end": 43,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "first",
+          "marker": "first",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "remove 'namespace first = detail;…'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-namespace first = detail;\n namespace second = detail;\n"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Apply every 'misc-unused-alias-decls' fix in the file",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-namespace first = detail;\n-namespace second = detail;\n\n #if 1"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

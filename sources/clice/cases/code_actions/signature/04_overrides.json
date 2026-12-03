@@ -1,0 +1,67 @@
+{
+  "id": "code_actions/signature/04_overrides",
+  "topic": "code_actions",
+  "subtopic": "signature",
+  "title": "Overrides change with the base",
+  "summary": "A virtual function's overrides take its new parameters, and so do the calls through any of them",
+  "prose": "Each override's declaration takes the new default arguments too, as a call through it reads its own.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "#include \"shape.h\"\ndouble total(const Shape& shape, const Square& square) {\n    return shape.area(1.0) + square.area(2.0);\n}\n",
+      "markers": []
+    },
+    {
+      "path": "shape.cpp",
+      "text": "#include \"shape.h\"\ndouble Square::area(double scale) const { return side * side * scale; }\n",
+      "markers": []
+    },
+    {
+      "path": "shape.h",
+      "text": "#pragma once\nstruct Shape {\n    virtual double area(double scale) const = 0;\n    virtual ~Shape() = default;\n};\n\nstruct Square : Shape {\n    double side = 1;\n    double area(double scale) const override;\n};\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "test",
+      "blocks": [
+        {
+          "label": "actions",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.changeSignature",
+                "title": "Apply the new signature of 'area' everywhere",
+                "edits": {
+                  "shape.cpp": " #include \"shape.h\"\n-double Square::area(double scale) const { return side * side * scale; }\n+double Square::area(double scale, int precision) const { return side * side * scale; }",
+                  "shape.h": " struct Square : Shape {\n     double side = 1;\n-    double area(double scale) const override;\n+    double area(double scale, int precision = 2) const override;\n };"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "applied",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "main.cpp",
+          "value": {
+            "errors": []
+          }
+        },
+        {
+          "label": "shape.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}
