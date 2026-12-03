@@ -1,0 +1,81 @@
+{
+  "id": "code_actions/fix/06_undeclared_member",
+  "topic": "code_actions",
+  "subtopic": "fix",
+  "title": "Declare a defined member",
+  "summary": "A member function defined out of its class, which declares no such member, can be declared in the class",
+  "prose": "The declaration goes into the class, public or private, wherever the class is written, and the default arguments move to it.",
+  "status": "supported",
+  "issues": [
+    "clangd#2454"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "#include \"widget.h\"\n\nWidget::Widget() {}\n\nint Widget::say_hello(int times = 1) {\n    return id_ * times;\n}\n",
+      "markers": [
+        {
+          "name": "say_hello",
+          "begin": 54,
+          "end": 54,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "widget.h",
+      "text": "#pragma once\n\nclass Widget {\npublic:\n    Widget();\n\nprivate:\n    int id_ = 0;\n};\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "say_hello",
+          "marker": "say_hello",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Declare public 'say_hello' in 'Widget'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " Widget::Widget() {}\n\n-int Widget::say_hello(int times = 1) {\n+int Widget::say_hello(int times) {\n     return id_ * times;\n }",
+                  "widget.h": " private:\n     int id_ = 0;\n+public:\n+    int say_hello(int times = 1);\n };"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Declare private 'say_hello' in 'Widget'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " Widget::Widget() {}\n\n-int Widget::say_hello(int times = 1) {\n+int Widget::say_hello(int times) {\n     return id_ * times;\n }",
+                  "widget.h": " private:\n     int id_ = 0;\n+    int say_hello(int times = 1);\n };"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "declared member compiles",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "errors",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}

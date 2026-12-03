@@ -1,0 +1,191 @@
+{
+  "id": "code_actions/modules/01_implementation_unit",
+  "topic": "code_actions",
+  "subtopic": "modules",
+  "title": "Define in the implementation unit",
+  "summary": "A module interface's declaration can be defined in an implementation unit of its module, and a definition there can move its body to one",
+  "prose": "The definition goes into the implementation unit's block of the function's namespace, else at its end. The interface keeps the declaration and its default arguments, and a deduced return type is spelled out in both places. With an implementation unit beside it, the interface takes no private module fragment.",
+  "status": "supported",
+  "issues": [
+    "clice#1162"
+  ],
+  "files": [
+    {
+      "path": "foo.cpp",
+      "text": "module foo;\n\nnamespace foo {\nint helper() {\n    return 0;\n}\n\nint vetted() {\n    return 1;\n}\n}\n",
+      "markers": []
+    },
+    {
+      "path": "foo.cppm",
+      "text": "export module foo;\n\nexport namespace foo {\nint declared(int x = 42);\n\nint vetted();\n\nint defined(int x = 1) {\n    return x + 1;\n}\n\nauto deduced() {\n    return 42;\n}\n\nclass Widget {\npublic:\n    int method() const {\n        return 1;\n    }\n\nprivate:\n    struct Impl;\n    Impl* impl_ = nullptr;\n};\n}\n",
+      "markers": [
+        {
+          "name": "declared",
+          "begin": 47,
+          "end": 47,
+          "range": false
+        },
+        {
+          "name": "vetted",
+          "begin": 74,
+          "end": 74,
+          "range": false
+        },
+        {
+          "name": "defined",
+          "begin": 89,
+          "end": 89,
+          "range": false
+        },
+        {
+          "name": "deduced",
+          "begin": 136,
+          "end": 136,
+          "range": false
+        },
+        {
+          "name": "method",
+          "begin": 197,
+          "end": 197,
+          "range": false
+        },
+        {
+          "name": "impl",
+          "begin": 259,
+          "end": 259,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "declared",
+          "marker": "declared",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'declared' out of line",
+                "compiles": true,
+                "edits": {
+                  "foo.cppm": " int declared(int x = 42);\n\n+int declared(int x) {\n+}\n+\n int vetted();\n"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'foo::declared' in foo.cpp",
+                "compiles": true,
+                "edits": {
+                  "foo.cpp": "     return 1;\n }\n+\n+int declared(int x) {\n }\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "vetted",
+          "marker": "vetted",
+          "value": {
+            "code_actions": []
+          }
+        },
+        {
+          "label": "defined",
+          "marker": "defined",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Move the body of 'foo::defined' to foo.cpp",
+                "compiles": true,
+                "edits": {
+                  "foo.cpp": "     return 1;\n }\n+\n+int defined(int x) {\n+    return x + 1;\n }\n+}",
+                  "foo.cppm": " int vetted();\n\n-int defined(int x = 1) {\n-    return x + 1;\n-}\n+int defined(int x = 1);\n\n auto deduced() {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "deduced",
+          "marker": "deduced",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Move the body of 'foo::deduced' to foo.cpp",
+                "compiles": true,
+                "edits": {
+                  "foo.cpp": "     return 1;\n }\n+\n+int deduced() {\n+    return 42;\n }\n+}",
+                  "foo.cppm": " }\n\n-auto deduced() {\n-    return 42;\n-}\n+int deduced();\n\n class Widget {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "method",
+          "marker": "method",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Move the body of 'foo::Widget::method' to foo.cpp",
+                "compiles": true,
+                "edits": {
+                  "foo.cpp": "     return 1;\n }\n+\n+int Widget::method() const {\n+    return 1;\n }\n+}",
+                  "foo.cppm": " class Widget {\n public:\n-    int method() const {\n-        return 1;\n-    }\n+    int method() const;\n\n private:"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "impl",
+          "marker": "impl",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'Widget::Impl' out of line",
+                "compiles": true,
+                "edits": {
+                  "foo.cppm": "     Impl* impl_ = nullptr;\n };\n+\n+struct Widget::Impl {\n+};\n+\n }"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'foo::Widget::Impl' in foo.cpp",
+                "compiles": true,
+                "edits": {
+                  "foo.cpp": "     return 1;\n }\n+\n+struct Widget::Impl {\n+};\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "moved body compiles",
+      "blocks": [
+        {
+          "label": "foo.cppm",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "foo.cpp",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}
