@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/fix_all/01_every_fix",
+  "topic": "code_actions",
+  "subtopic": "fix_all",
+  "title": "Apply every fix",
+  "summary": "One action applies every fix the file's warnings carry, the compiler's and clang-tidy's, wherever the cursor is",
+  "prose": "It is the `source.fixAll` action an editor runs on save. A fix a note carries is left out, as clang-tidy's `--fix` leaves it: the unused using-declaration stays, whose removal its note offers.",
+  "status": "supported",
+  "issues": [
+    "clangd#1446"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace detail {\nint value;\n}\n\n#define FEATURE 1\n\n#if FEATURE\nint first() { return 1; }\n#endif FEATURE\n\n#if FEATURE\nint second() { return 2; }\n#endif FEATURE\n\nnamespace short_name = detail;\nusing detail::value;\n",
+      "markers": [
+        {
+          "name": "first",
+          "begin": 97,
+          "end": 97,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "first",
+          "marker": "first",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "source.fixAll",
+                "title": "Apply every fix in the file",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " #if FEATURE\n int first() { return 1; }\n-#endif FEATURE\n+#endif //FEATURE\n\n #if FEATURE\n int second() { return 2; }\n-#endif FEATURE\n+#endif //FEATURE\n\n-namespace short_name = detail;\n using detail::value;"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
