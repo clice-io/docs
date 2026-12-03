@@ -31,6 +31,14 @@
           "value": {
             "code_actions": [
               {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'Parser::parse' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " struct Parser {\n-    void parse();\n+    void parse() {\n+    }\n     void reset();\n     bool done() const;\n };\n\n-void Parser::parse() {\n-}"
+                }
+              },
+              {
                 "kind": "refactor.rewrite.define.missing",
                 "title": "Define missing members of 'Parser'",
                 "compiles": true,

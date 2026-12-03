@@ -1,0 +1,205 @@
+{
+  "id": "code_actions/modules/02_private_fragment",
+  "topic": "code_actions",
+  "subtopic": "modules",
+  "title": "Define in the private fragment",
+  "summary": "A primary module interface that is its module's only unit can define its functions in its private module fragment",
+  "prose": "The fragment is opened at the end of the file when it has none; one it has takes the definition into its block of the function's namespace.",
+  "status": "supported",
+  "issues": [
+    "clice#1162"
+  ],
+  "files": [
+    {
+      "path": "framed.cppm",
+      "text": "export module framed;\n\nnamespace framed {\nexport int into_block();\n}\n\nexport int global();\n\nmodule :private;\n\nnamespace framed {\nint other() {\n    return 0;\n}\n}\n",
+      "markers": [
+        {
+          "name": "into_block",
+          "begin": 53,
+          "end": 53,
+          "range": false
+        },
+        {
+          "name": "global",
+          "begin": 81,
+          "end": 81,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "solo.cppm",
+      "text": "export module solo;\n\nnamespace solo {\nexport int declared();\n\nexport int defined() {\n    return 1;\n}\n\nexport int redeclared();\n\nexport int redeclared() {\n    return 2;\n}\n\nexport struct Holder {\n    struct Impl;\n    Impl* impl = nullptr;\n};\n}\n",
+      "markers": [
+        {
+          "name": "declared",
+          "begin": 49,
+          "end": 49,
+          "range": false
+        },
+        {
+          "name": "defined",
+          "begin": 73,
+          "end": 73,
+          "range": false
+        },
+        {
+          "name": "redeclared",
+          "begin": 139,
+          "end": 139,
+          "range": false
+        },
+        {
+          "name": "impl",
+          "begin": 205,
+          "end": 205,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "into_block",
+          "marker": "into_block",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'into_block' out of line",
+                "compiles": true,
+                "edits": {
+                  "framed.cppm": " namespace framed {\n export int into_block();\n+\n+int into_block() {\n }\n\n+}\n+\n export int global();\n"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'framed::into_block' in the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "framed.cppm": "     return 0;\n }\n+\n+int into_block() {\n }\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "global",
+          "marker": "global",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'global' out of line",
+                "compiles": true,
+                "edits": {
+                  "framed.cppm": " export int global();\n\n+int global() {\n+}\n+\n module :private;\n"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'global' in the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "framed.cppm": " }\n }\n+\n+int global() {\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "declared",
+          "marker": "declared",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'declared' out of line",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " export int declared();\n\n+int declared() {\n+}\n+\n export int defined() {\n     return 1;"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'solo::declared' in the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " };\n }\n+\n+module :private;\n+\n+int solo::declared() {\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "defined",
+          "marker": "defined",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Move the body of 'solo::defined' to the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " export int declared();\n\n-export int defined() {\n-    return 1;\n-}\n+export int defined();\n\n export int redeclared();\n…\n };\n }\n+\n+module :private;\n+\n+int solo::defined() {\n+    return 1;\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "redeclared",
+          "marker": "redeclared",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'solo::redeclared' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " }\n\n-export int redeclared();\n-\n export int redeclared() {\n     return 2;"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Move the body of 'solo::redeclared' to the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " export int redeclared();\n\n-export int redeclared() {\n-    return 2;\n-}\n-\n export struct Holder {\n     struct Impl;\n…\n };\n }\n+\n+module :private;\n+\n+int solo::redeclared() {\n+    return 2;\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "impl",
+          "marker": "impl",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'Holder::Impl' out of line",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": "     Impl* impl = nullptr;\n };\n+\n+struct Holder::Impl {\n+};\n+\n }"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.define.outOfLine",
+                "title": "Define 'solo::Holder::Impl' in the private module fragment",
+                "compiles": true,
+                "edits": {
+                  "solo.cppm": " };\n }\n+\n+module :private;\n+\n+struct solo::Holder::Impl {\n+};"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

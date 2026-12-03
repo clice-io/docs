@@ -1,0 +1,246 @@
+{
+  "id": "code_actions/define/27_move_to_declaration",
+  "topic": "code_actions",
+  "subtopic": "define",
+  "title": "Move bodies into declarations",
+  "summary": "A definition in a source file can move its body into the declaration it defines, in the class or in the header",
+  "prose": "The declaration takes the names the definition gives the parameters, and a function a header defines out of its class becomes `inline`. A body that uses a function or a class the header does not see stays where it is.",
+  "status": "supported",
+  "issues": [
+    "clangd#445"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "#include \"widget.h\"\n\nnamespace ns {\nint Widget::id() const {\n    return id_;\n}\n\nvoid Widget::resize(int width, int h) {\n    id_ = width * h;\n}\n\ntemplate <class T>\nvoid Widget::visit(T& visitor) {\n    visitor(id_);\n}\n\nvoid Widget::draw() {\n    id_ = 1;\n}\n\ntemplate <class T>\nT Box<T>::get() const {\n    return value;\n}\n\ntemplate <class U>\nU Box<U>::peek() const {\n    return value;\n}\n\nint scale(int value) {\n    return value * 2;\n}\n\ninline int doubled(int v) {\n    return v * 2;\n}\n\n}\n\nstatic int offset() {\n    return 1;\n}\n\nint ns::Widget::shifted() const {\n    return id_ + offset();\n}\n\nint main() {\n    ns::Widget widget;\n    widget.resize(2, 3);\n    return widget.id() + widget.shifted() + ns::scale(1) + ns::doubled(1) +\n           ns::Box<int>().get();\n}\n",
+      "markers": [
+        {
+          "name": "id",
+          "begin": 48,
+          "end": 48,
+          "range": false
+        },
+        {
+          "name": "resize",
+          "begin": 93,
+          "end": 93,
+          "range": false
+        },
+        {
+          "name": "visit",
+          "begin": 176,
+          "end": 176,
+          "range": false
+        },
+        {
+          "name": "draw",
+          "begin": 230,
+          "end": 230,
+          "range": false
+        },
+        {
+          "name": "get",
+          "begin": 284,
+          "end": 284,
+          "range": false
+        },
+        {
+          "name": "peek",
+          "begin": 348,
+          "end": 348,
+          "range": false
+        },
+        {
+          "name": "scale",
+          "begin": 388,
+          "end": 388,
+          "range": false
+        },
+        {
+          "name": "doubled",
+          "begin": 443,
+          "end": 443,
+          "range": false
+        },
+        {
+          "name": "shifted",
+          "begin": 539,
+          "end": 539,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "widget.h",
+      "text": "#pragma once\n\nnamespace ns {\nstruct Base {\n    virtual void draw();\n};\n\nclass Widget : public Base {\npublic:\n    int id() const;\n    void resize(int, int height);\n    template <class T>\n    void visit(T& visitor);\n    int shifted() const;\n    void draw() override;\n\nprivate:\n    int id_ = 0;\n};\n\ntemplate <class T>\nstruct Box {\n    T get() const;\n    T peek() const;\n    T value{};\n};\n\nint scale(int value);\nint doubled(int value);\n}\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "id",
+          "marker": "id",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Widget::id' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n namespace ns {\n-int Widget::id() const {\n-    return id_;\n-}\n\n void Widget::resize(int width, int h) {",
+                  "widget.h": " class Widget : public Base {\n public:\n-    int id() const;\n+    int id() const {\n+        return id_;\n+    }\n     void resize(int, int height);\n     template <class T>"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "resize",
+          "marker": "resize",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Widget::resize' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-void Widget::resize(int width, int h) {\n-    id_ = width * h;\n-}\n-\n template <class T>\n void Widget::visit(T& visitor) {",
+                  "widget.h": " public:\n     int id() const;\n-    void resize(int, int height);\n+    void resize(int width, int h) {\n+        id_ = width * h;\n+    }\n     template <class T>\n     void visit(T& visitor);"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "visit",
+          "marker": "visit",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Widget::visit' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-template <class T>\n-void Widget::visit(T& visitor) {\n-    visitor(id_);\n-}\n-\n void Widget::draw() {\n     id_ = 1;",
+                  "widget.h": "     void resize(int, int height);\n     template <class T>\n-    void visit(T& visitor);\n+    void visit(T& visitor) {\n+        visitor(id_);\n+    }\n     int shifted() const;\n     void draw() override;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "draw",
+          "marker": "draw",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Widget::draw' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-void Widget::draw() {\n-    id_ = 1;\n-}\n-\n template <class T>\n T Box<T>::get() const {",
+                  "widget.h": "     void visit(T& visitor);\n     int shifted() const;\n-    void draw() override;\n+    void draw() override {\n+        id_ = 1;\n+    }\n\n private:"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "get",
+          "marker": "get",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Box<T>::get' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-template <class T>\n-T Box<T>::get() const {\n-    return value;\n-}\n-\n template <class U>\n U Box<U>::peek() const {",
+                  "widget.h": " template <class T>\n struct Box {\n-    T get() const;\n+    T get() const {\n+        return value;\n+    }\n     T peek() const;\n     T value{};"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "peek",
+          "marker": "peek",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::Box<T>::peek' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-template <class U>\n-U Box<U>::peek() const {\n-    return value;\n-}\n-\n int scale(int value) {\n     return value * 2;",
+                  "widget.h": " struct Box {\n     T get() const;\n-    T peek() const;\n+    T peek() const {\n+        return value;\n+    }\n     T value{};\n };"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "scale",
+          "marker": "scale",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::scale' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-int scale(int value) {\n-    return value * 2;\n-}\n-\n inline int doubled(int v) {\n     return v * 2;",
+                  "widget.h": " };\n\n-int scale(int value);\n+inline int scale(int value) {\n+    return value * 2;\n+}\n int doubled(int value);\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "doubled",
+          "marker": "doubled",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.define.inline",
+                "title": "Move the body of 'ns::doubled' to its declaration",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }\n\n-inline int doubled(int v) {\n-    return v * 2;\n }\n\n-}\n-\n static int offset() {\n     return 1;",
+                  "widget.h": "\n int scale(int value);\n-int doubled(int value);\n+inline int doubled(int v) {\n+    return v * 2;\n }\n+}"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "shifted",
+          "marker": "shifted",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "moved body compiles",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "errors",
+          "value": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}

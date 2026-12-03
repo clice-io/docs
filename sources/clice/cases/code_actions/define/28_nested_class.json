@@ -1,0 +1,85 @@
+{
+  "id": "code_actions/define/28_nested_class",
+  "topic": "code_actions",
+  "subtopic": "define",
+  "title": "Define a nested class",
+  "summary": "A class a class declares without defining can be defined out of line, or in the source file the header is compiled with",
+  "prose": "The definition names the class through its enclosing classes, the shape a private implementation class (`struct Impl;`) takes.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "#include \"widget.h\"\n\nnamespace ns {\nWidget::Widget() : impl_(nullptr) {}\n}\n",
+      "markers": []
+    },
+    {
+      "path": "widget.h",
+      "text": "#pragma once\n\nnamespace ns {\nclass Widget {\npublic:\n    Widget();\n\nprivate:\n    struct Impl;\n    Impl* impl_;\n};\n}\n",
+      "markers": [
+        {
+          "name": "impl",
+          "begin": 87,
+          "end": 87,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "inspect",
+          "value": {
+            "impl": {
+              "code_actions": [
+                {
+                  "kind": "refactor.rewrite.define.outOfLine",
+                  "title": "Define 'Widget::Impl' out of line",
+                  "compiles": true,
+                  "edits": {
+                    "widget.h": "     Impl* impl_;\n };\n+\n+struct Widget::Impl {\n+};\n+\n }"
+                  }
+                },
+                {
+                  "kind": "refactor.rewrite.define.outOfLine",
+                  "title": "Define 'ns::Widget::Impl'",
+                  "host": [
+                    "struct ns::Widget::Impl {\n};\n"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "server",
+          "value": {
+            "impl": {
+              "code_actions": [
+                {
+                  "kind": "refactor.rewrite.define.outOfLine",
+                  "title": "Define 'Widget::Impl' out of line",
+                  "compiles": true,
+                  "edits": {
+                    "widget.h": "     Impl* impl_;\n };\n+\n+struct Widget::Impl {\n+};\n+\n }"
+                  }
+                },
+                {
+                  "kind": "refactor.rewrite.define.outOfLine",
+                  "title": "Define 'ns::Widget::Impl' in main.cpp",
+                  "compiles": true,
+                  "edits": {
+                    "main.cpp": " namespace ns {\n Widget::Widget() : impl_(nullptr) {}\n+\n+struct Widget::Impl {\n+};\n }"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
