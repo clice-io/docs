@@ -1,0 +1,118 @@
+{
+  "id": "counterparts/layouts/02_mirrored_directories",
+  "topic": "counterparts",
+  "subtopic": "layouts",
+  "title": "Sources mirroring the headers' directories",
+  "summary": "A header under `include/object/` finds its source under `lib/object/`, which includes it only through another header",
+  "prose": "A file of the same name elsewhere in the project counts when one of the\ntwo includes the other, or reads it through other headers from a\ndirectory named as the other's: `lib/object/error.cpp` reaches\n`include/object/error.h` through `internal.h`. It reads\n`include/support/error.h` too, and `tools/driver/compiler.cpp` reads\n`include/support/compiler.h`, both from directories of other names: no\ncounterparts, as the headers every source of a project reads are no\nsource's. Of the files including `include/support/error.h` as near as\n`lib/support/error.cpp`, the ones in a directory of another name count no\nmore: `tools/check/error.cpp`.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "include/object/error.h",
+      "text": "#pragma once\n\n#include \"../support/error.h\"\n\nError object_error(int code);\n",
+      "markers": []
+    },
+    {
+      "path": "include/object/internal.h",
+      "text": "#pragma once\n\n#include \"error.h\"\n",
+      "markers": []
+    },
+    {
+      "path": "include/support/compiler.h",
+      "text": "#pragma once\n\n#define SUPPORT_INLINE inline\n",
+      "markers": []
+    },
+    {
+      "path": "include/support/error.h",
+      "text": "#pragma once\n\n#include \"compiler.h\"\n\nstruct Error {\n    int code;\n};\n\nint error_code(Error error);\n",
+      "markers": []
+    },
+    {
+      "path": "lib/object/error.cpp",
+      "text": "#include \"../../include/object/internal.h\"\n\nError object_error(int code) {\n    return Error{code};\n}\n",
+      "markers": []
+    },
+    {
+      "path": "lib/support/error.cpp",
+      "text": "#include \"../../include/support/error.h\"\n\nint error_code(Error error) {\n    return error.code;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "tools/check/error.cpp",
+      "text": "#include \"../../include/support/error.h\"\n\nint check(Error error) {\n    return error_code(error) == 0 ? 0 : 1;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "tools/driver/compiler.cpp",
+      "text": "#include \"../../include/object/error.h\"\n\nint run(int code) {\n    return error_code(object_error(code));\n}\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "include/support/error.h",
+          "value": {
+            "counterparts": {
+              "preferred": "lib/support/error.cpp",
+              "candidates": [
+                {
+                  "path": "lib/support/error.cpp",
+                  "reasons": [
+                    "defines 1 of 1 declaration",
+                    "same name"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "include/support/compiler.h",
+          "value": {
+            "counterparts": {
+              "candidates": []
+            }
+          }
+        },
+        {
+          "label": "include/object/error.h",
+          "value": {
+            "counterparts": {
+              "preferred": "lib/object/error.cpp",
+              "candidates": [
+                {
+                  "path": "lib/object/error.cpp",
+                  "reasons": [
+                    "defines 1 of 1 declaration",
+                    "same name"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "lib/object/error.cpp",
+          "value": {
+            "counterparts": {
+              "preferred": "include/object/error.h",
+              "candidates": [
+                {
+                  "path": "include/object/error.h",
+                  "reasons": [
+                    "declares 1 of 1 definition",
+                    "same name"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
