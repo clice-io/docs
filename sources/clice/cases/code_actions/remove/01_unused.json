@@ -1,0 +1,50 @@
+{
+  "id": "code_actions/remove/01_unused",
+  "topic": "code_actions",
+  "subtopic": "remove",
+  "title": "Remove an unused function",
+  "summary": "A function nothing uses is removed with every declaration and definition of it, the comments above them included",
+  "prose": "The action is offered on the function's name, in a declaration or the definition. Declarations and definitions in other files go too, as the project's index places them.",
+  "status": "supported",
+  "issues": [
+    "clangd#2580",
+    "clangd#448"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int keep(int value);\n\n/// Scales a value, a helper nothing calls any more.\nint scale(int value, int factor);\n\nint keep(int value) {\n    return value + 1;\n}\n\nint scale(int value, int factor) {\n    return value * factor;\n}\n\nint main() {\n    return keep(1);\n}\n",
+      "markers": [
+        {
+          "name": "declaration",
+          "begin": 79,
+          "end": 79,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "declaration",
+          "marker": "declaration",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeFunction",
+                "title": "Remove 'scale'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " int keep(int value);\n\n-/// Scales a value, a helper nothing calls any more.\n-int scale(int value, int factor);\n-\n int keep(int value) {\n     return value + 1;\n }\n\n-int scale(int value, int factor) {\n-    return value * factor;\n-}\n-\n int main() {\n     return keep(1);"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

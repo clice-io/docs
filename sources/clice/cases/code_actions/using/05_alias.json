@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/using/05_alias",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Use a type alias",
+  "summary": "On a type alias, each later spelling of the type it names is replaced by the alias",
+  "prose": "Only spellings of the same type, written the same way, are replaced: `geo::Grid<long>` stays.",
+  "status": "supported",
+  "issues": [
+    "clangd#1619"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\ntemplate <class T>\nstruct Grid {\n    T cell;\n};\n\n}  // namespace geo\n\nusing Board = geo::Grid<int>;\n\nint count(const geo::Grid<int>& grid) {\n    geo::Grid<int> copy = grid;\n    geo::Grid<long> other{0};\n    return copy.cell + static_cast<int>(other.cell);\n}\n",
+      "markers": [
+        {
+          "name": "alias",
+          "begin": 87,
+          "end": 87,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "alias",
+          "marker": "alias",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.dropQualifiers",
+                "title": "Replace 'geo::Grid<int>' with 'Board'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " using Board = geo::Grid<int>;\n\n-int count(const geo::Grid<int>& grid) {\n-    geo::Grid<int> copy = grid;\n+int count(const Board& grid) {\n+    Board copy = grid;\n     geo::Grid<long> other{0};\n     return copy.cell + static_cast<int>(other.cell);"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

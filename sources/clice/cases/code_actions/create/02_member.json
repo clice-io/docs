@@ -1,0 +1,49 @@
+{
+  "id": "code_actions/create/02_member",
+  "topic": "code_actions",
+  "subtopic": "create",
+  "title": "Declare a called method",
+  "summary": "A call of a method the class lacks offers its declaration in the class",
+  "prose": "The method is `const` when called on a `const` object. It is declared under `public:` when called from outside the class, under `private:` when the class's own methods call it, and goes into the class's header when the class is defined there.",
+  "status": "supported",
+  "issues": [
+    "clangd#467"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "class Canvas {\npublic:\n    int width = 0;\n};\n\nvoid paint(Canvas& canvas, int width) {\n    canvas.resize(width, 3);\n}\n",
+      "markers": [
+        {
+          "name": "call",
+          "begin": 97,
+          "end": 97,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "call",
+          "marker": "call",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Declare 'resize' in 'Canvas'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " public:\n     int width = 0;\n+    void resize(int width, int);\n };\n"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

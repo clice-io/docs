@@ -1,0 +1,57 @@
+{
+  "id": "code_actions/using/06_unresolved_name",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Using-declaration for a correction",
+  "summary": "A name the compiler finds only qualified offers a using-declaration beside the qualified spelling",
+  "prose": "The compiler's correction writes the qualifier at the use; the using-declaration leaves the use as written.",
+  "status": "supported",
+  "issues": [
+    "clangd#976"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\nstruct Point {\n    int x;\n};\n\n}  // namespace geo\n\nint walk() {\n    Point start{0};\n    return start.x;\n}\n",
+      "markers": [
+        {
+          "name": "unresolved",
+          "begin": 85,
+          "end": 85,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "unresolved",
+          "marker": "unresolved",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "change 'Point' to 'geo::Point'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int walk() {\n-    Point start{0};\n+    geo::Point start{0};\n     return start.x;\n }"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Add 'using geo::Point;'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }  // namespace geo\n\n+using geo::Point;\n+\n int walk() {\n     Point start{0};"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

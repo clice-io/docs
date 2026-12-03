@@ -1,0 +1,47 @@
+{
+  "id": "code_actions/scopify/01_scopify",
+  "topic": "code_actions",
+  "subtopic": "scopify",
+  "title": "Scope an enum",
+  "summary": "An unscoped `enum` becomes an `enum class`, each use of its enumerators qualified with its name",
+  "prose": "A use already qualified is left alone, and so are the enumerators' own initializers. Comparing two of its values and switching over it with labels that all name it work the same once it is scoped.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "enum Color { Red, Green, Blue = Green + 1 };\n\nstruct Palette {\n    Color primary = Red;\n};\n\nbool warm(Color color) {\n    switch(color) {\n        case Red: return true;\n        case Color::Green:\n        case Blue: return false;\n    }\n    return color == Green;\n}\n",
+      "markers": [
+        {
+          "name": "enum",
+          "begin": 5,
+          "end": 5,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "enum",
+          "marker": "enum",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.scopifyEnum",
+                "title": "Convert 'Color' to a scoped enum",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "-enum Color { Red, Green, Blue = Green + 1 };\n+enum class Color { Red, Green, Blue = Green + 1 };\n\n struct Palette {\n-    Color primary = Red;\n+    Color primary = Color::Red;\n };\n\n bool warm(Color color) {\n     switch(color) {\n-        case Red: return true;\n+        case Color::Red: return true;\n         case Color::Green:\n-        case Blue: return false;\n+        case Color::Blue: return false;\n     }\n-    return color == Green;\n+    return color == Color::Green;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

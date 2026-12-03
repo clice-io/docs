@@ -1,0 +1,71 @@
+{
+  "id": "code_actions/arguments/01_argument_comments",
+  "topic": "code_actions",
+  "subtopic": "arguments",
+  "title": "Argument name comments",
+  "summary": "A call's arguments get a `/*name=*/` comment from the names of the parameters they pass",
+  "prose": "An argument already commented, or one spelling the parameter's own name, is left alone; so are the default arguments the call leaves out.",
+  "status": "supported",
+  "issues": [
+    "clangd#1971"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Window {\n    Window(int width, int height) {}\n};\n\nvoid resize(Window& window, int width, int height, bool animate = false);\n\nvoid layout(Window& window, int width) {\n    resize(window, width, 480, true);\n    Window popup(320, 200);\n}\n",
+      "markers": [
+        {
+          "name": "call",
+          "begin": 177,
+          "end": 177,
+          "range": false
+        },
+        {
+          "name": "construct",
+          "begin": 228,
+          "end": 228,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "call",
+          "marker": "call",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.argumentComments",
+                "title": "Add argument name comments",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void layout(Window& window, int width) {\n-    resize(window, width, 480, true);\n+    resize(window, width, /*height=*/480, /*animate=*/true);\n     Window popup(320, 200);\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "construct",
+          "marker": "construct",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.argumentComments",
+                "title": "Add argument name comments",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " void layout(Window& window, int width) {\n     resize(window, width, 480, true);\n-    Window popup(320, 200);\n+    Window popup(/*width=*/320, /*height=*/200);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

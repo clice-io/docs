@@ -1,0 +1,62 @@
+{
+  "id": "code_actions/arguments/02_wrong_comment",
+  "topic": "code_actions",
+  "subtopic": "arguments",
+  "title": "Wrong argument comment",
+  "summary": "A `/*name=*/` comment naming another parameter than the one its argument passes offers a fix renaming it",
+  "prose": "The names compare as clang-tidy's `bugprone-argument-comment` compares them: ignoring case, and underscores at either end.",
+  "status": "supported",
+  "issues": [
+    "clangd#1971"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "void resize(int width, int height);\n\nvoid layout() {\n    resize(/*height=*/640, /*width=*/480);\n    resize(/*width=*/640, /*height=*/480);\n}\n",
+      "markers": [
+        {
+          "name": "call",
+          "begin": 57,
+          "end": 57,
+          "range": false
+        },
+        {
+          "name": "right",
+          "begin": 100,
+          "end": 100,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "call",
+          "marker": "call",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Fix 2 argument name comments",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n void layout() {\n-    resize(/*height=*/640, /*width=*/480);\n     resize(/*width=*/640, /*height=*/480);\n+    resize(/*width=*/640, /*height=*/480);\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "right",
+          "marker": "right",
+          "value": {
+            "code_actions": []
+          }
+        }
+      ]
+    }
+  ]
+}

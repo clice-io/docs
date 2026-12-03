@@ -1,0 +1,91 @@
+{
+  "id": "code_actions/swap/01_swap_operands",
+  "topic": "code_actions",
+  "subtopic": "swap",
+  "title": "Swap the operands",
+  "summary": "A binary operator's operands trade places, a relation turning into its mirror: `a < b` becomes `b > a`",
+  "prose": "Offered for the built-in operators whose operands commute or mirror, when neither operand calls or changes anything; never for `&&` and `||`, whose right operand runs only as the left one lets it. Parentheses keep the grouping where the moved operand would group the other way.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "bool check(int limit, int count, int offset) {\n    bool below = limit < count;\n    int total = count + offset + limit;\n    return below && total == 0;\n}\n",
+      "markers": [
+        {
+          "name": "relation",
+          "begin": 70,
+          "end": 70,
+          "range": false
+        },
+        {
+          "name": "sum",
+          "begin": 110,
+          "end": 110,
+          "range": false
+        },
+        {
+          "name": "equality",
+          "begin": 145,
+          "end": 145,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "relation",
+          "marker": "relation",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapOperands",
+                "title": "Swap the operands of '<'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " bool check(int limit, int count, int offset) {\n-    bool below = limit < count;\n+    bool below = count > limit;\n     int total = count + offset + limit;\n     return below && total == 0;"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "sum",
+          "marker": "sum",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapOperands",
+                "title": "Swap the operands of '+'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " bool check(int limit, int count, int offset) {\n     bool below = limit < count;\n-    int total = count + offset + limit;\n+    int total = limit + (count + offset);\n     return below && total == 0;\n }"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "equality",
+          "marker": "equality",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.swapOperands",
+                "title": "Swap the operands of '=='",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "     bool below = limit < count;\n     int total = count + offset + limit;\n-    return below && total == 0;\n+    return below && 0 == total;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

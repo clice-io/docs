@@ -1,0 +1,71 @@
+{
+  "id": "code_actions/designated/01_designated_initializers",
+  "topic": "code_actions",
+  "subtopic": "designated",
+  "title": "Designated initializers",
+  "summary": "An aggregate's braced initializer names each member it initializes, and lists the members it leaves out, in declaration order",
+  "prose": "A member left out is written `.member = {}`, which initializes it as leaving it out did; one with a default member initializer stays out, as that initializer is what it takes. Offered in C++20 and later, and in C.",
+  "status": "supported",
+  "issues": [
+    "clangd#2559"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "struct Options {\n    int width;\n    int height;\n    bool visible = true;\n    const char* title;\n};\n\nOptions make() {\n    return {640, 480};\n}\n\nOptions empty() {\n    Options options{};\n    return options;\n}\n",
+      "markers": [
+        {
+          "name": "positional",
+          "begin": 128,
+          "end": 128,
+          "range": false
+        },
+        {
+          "name": "empty",
+          "begin": 180,
+          "end": 180,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "positional",
+          "marker": "positional",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.designatedInitializers",
+                "title": "Use designated initializers",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n Options make() {\n-    return {640, 480};\n+    return {.width = 640, .height = 480, .title = {}};\n }\n"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "empty",
+          "marker": "empty",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.designatedInitializers",
+                "title": "Use designated initializers",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n Options empty() {\n-    Options options{};\n+    Options options{.width = {}, .height = {}, .title = {}};\n     return options;\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

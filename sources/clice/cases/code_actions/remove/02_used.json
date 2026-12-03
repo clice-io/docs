@@ -1,0 +1,46 @@
+{
+  "id": "code_actions/remove/02_used",
+  "topic": "code_actions",
+  "subtopic": "remove",
+  "title": "A used function stays",
+  "summary": "A function still used is not removed: the action says where it is used",
+  "prose": "An editor shows the reason when the action is asked for by name, as VS Code's refactoring menu does, and leaves the action out of the light bulb. Uses in other files are found through the project's index. A use that spells no name, such as an `alias` attribute naming the function, is not seen.",
+  "status": "supported",
+  "issues": [
+    "clangd#2580"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "int twice(int value) {\n    return value * 2;\n}\n\nint quadruple(int value) {\n    return twice(twice(value));\n}\n",
+      "markers": [
+        {
+          "name": "used",
+          "begin": 4,
+          "end": 4,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "used",
+          "marker": "used",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.removeFunction",
+                "title": "Remove 'twice'",
+                "disabled": "'twice' is used on line 6"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

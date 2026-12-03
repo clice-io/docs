@@ -1,0 +1,55 @@
+{
+  "id": "code_actions/using/02_remove_using_namespace",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Remove using namespace",
+  "summary": "`using namespace` is removed and each name it brings into its scope is qualified",
+  "prose": "A directive in a block reaches the rest of that block only. The removal is not offered where a name cannot take the qualifier: a dependent call, a literal operator, or a name a macro writes. Operators stay as they are, found through their operands' namespaces.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\nstruct Point {\n    int x;\n    int y;\n};\n\nint distance(Point from, Point to);\n\n}  // namespace geo\n\nint walk() {\n    using namespace geo;\n    Point start{0, 0};\n    return distance(start, Point{3, 4});\n}\n\nint other() {\n    return 0;\n}\n",
+      "markers": [
+        {
+          "name": "directive",
+          "begin": 133,
+          "end": 133,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "directive",
+          "marker": "directive",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.usingDeclarations",
+                "title": "Replace 'using namespace geo' with using-declarations",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int walk() {\n-    using namespace geo;\n+    using geo::Point;\n+    using geo::distance;\n     Point start{0, 0};\n     return distance(start, Point{3, 4});"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.removeUsingNamespace",
+                "title": "Remove 'using namespace geo' and qualify the names it brings",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "\n int walk() {\n-    using namespace geo;\n-    Point start{0, 0};\n-    return distance(start, Point{3, 4});\n+    geo::Point start{0, 0};\n+    return geo::distance(start, geo::Point{3, 4});\n }\n"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

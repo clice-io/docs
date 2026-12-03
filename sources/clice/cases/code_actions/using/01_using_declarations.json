@@ -1,0 +1,57 @@
+{
+  "id": "code_actions/using/01_using_declarations",
+  "topic": "code_actions",
+  "subtopic": "using",
+  "title": "Using-declarations for a directive",
+  "summary": "`using namespace` gives way to a using-declaration for each name of the namespace the file uses",
+  "prose": "A namespace used through the directive gets a namespace alias. The directive can also be removed with every name it brings qualified, as the next example shows. A using-declaration hides a function's overloads from outside the namespace, which the directive left visible.",
+  "status": "supported",
+  "issues": [
+    "clangd#1067"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace geo {\n\nstruct Point {\n    int x;\n    int y;\n};\n\nint distance(Point from, Point to);\n\nnamespace units {\nstruct Meter {};\n}  // namespace units\n\n}  // namespace geo\n\nusing namespace geo;\n\nint walk() {\n    Point start{0, 0};\n    Point end{3, 4};\n    units::Meter step;\n    (void)step;\n    return distance(start, end);\n}\n",
+      "markers": [
+        {
+          "name": "directive",
+          "begin": 174,
+          "end": 174,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "directive",
+          "marker": "directive",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.usingDeclarations",
+                "title": "Replace 'using namespace geo' with using-declarations",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }  // namespace geo\n\n-using namespace geo;\n+namespace units = geo::units;\n+using geo::Point;\n+using geo::distance;\n\n int walk() {"
+                }
+              },
+              {
+                "kind": "refactor.rewrite.removeUsingNamespace",
+                "title": "Remove 'using namespace geo' and qualify the names it brings",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " }  // namespace geo\n\n-using namespace geo;\n-\n int walk() {\n-    Point start{0, 0};\n-    Point end{3, 4};\n-    units::Meter step;\n+    geo::Point start{0, 0};\n+    geo::Point end{3, 4};\n+    geo::units::Meter step;\n     (void)step;\n-    return distance(start, end);\n+    return geo::distance(start, end);\n }"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

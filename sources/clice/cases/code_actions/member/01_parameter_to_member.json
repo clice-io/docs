@@ -1,0 +1,93 @@
+{
+  "id": "code_actions/member/01_parameter_to_member",
+  "topic": "code_actions",
+  "subtopic": "member",
+  "title": "Parameter into a member",
+  "summary": "A constructor's parameter becomes a member of the class, initialized from it in the member initializer list",
+  "prose": "A class taken by value or by rvalue reference is moved into the member when nothing else reads it, else copied; one taken by reference to `const` is copied, and a scalar too. The member goes at the end of the class, under `private:` in a `class`, and follows the class's naming convention for its fields: a trailing `_` or a leading `m_`.",
+  "status": "supported",
+  "issues": [
+    "clangd#454"
+  ],
+  "files": [
+    {
+      "path": "main.cpp",
+      "text": "namespace std {\n\ntemplate <class T>\nT&& move(T& value) {\n    return static_cast<T&&>(value);\n}\n\n}  // namespace std\n\nstruct Name {\n    Name() = default;\n    Name(const Name&) = default;\n    Name(Name&&) = default;\n    Name& operator=(const Name&) = default;\n    Name& operator=(Name&&) = default;\n};\n\nclass Widget {\npublic:\n    Widget(Name name, const Name& label, int size) {}\n\nprivate:\n    int id = 0;\n};\n",
+      "markers": [
+        {
+          "name": "moved",
+          "begin": 340,
+          "end": 340,
+          "range": false
+        },
+        {
+          "name": "copied",
+          "begin": 358,
+          "end": 358,
+          "range": false
+        },
+        {
+          "name": "scalar",
+          "begin": 369,
+          "end": 369,
+          "range": false
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "moved",
+          "marker": "moved",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.memberFromParameter",
+                "title": "Initialize member 'name' from 'name'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " class Widget {\n public:\n-    Widget(Name name, const Name& label, int size) {}\n+    Widget(Name name, const Name& label, int size) : name(std::move(name)) {}\n\n private:\n     int id = 0;\n+    Name name;\n };"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "copied",
+          "marker": "copied",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.memberFromParameter",
+                "title": "Initialize member 'label' from 'label'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " class Widget {\n public:\n-    Widget(Name name, const Name& label, int size) {}\n+    Widget(Name name, const Name& label, int size) : label(label) {}\n\n private:\n     int id = 0;\n+    Name label;\n };"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "scalar",
+          "marker": "scalar",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "refactor.rewrite.memberFromParameter",
+                "title": "Initialize member 'size' from 'size'",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " class Widget {\n public:\n-    Widget(Name name, const Name& label, int size) {}\n+    Widget(Name name, const Name& label, int size) : size(size) {}\n\n private:\n     int id = 0;\n+    int size;\n };"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

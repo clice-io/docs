@@ -39,7 +39,16 @@
           "label": "inspect",
           "value": {
             "helper": {
-              "code_actions": []
+              "code_actions": [
+                {
+                  "kind": "quickfix",
+                  "title": "Declare function 'helper'",
+                  "compiles": true,
+                  "edits": {
+                    "main.cpp": "+int helper(int);\n+\n int main() {\n     return helper(1);"
+                  }
+                }
+              ]
             }
           }
         },
@@ -54,6 +63,14 @@
                   "compiles": true,
                   "edits": {
                     "main.cpp": "+#include \"lib.h\"\n int main() {\n     return helper(1);"
+                  }
+                },
+                {
+                  "kind": "quickfix",
+                  "title": "Declare function 'helper'",
+                  "compiles": true,
+                  "edits": {
+                    "main.cpp": "+int helper(int);\n+\n int main() {\n     return helper(1);"
                   }
                 }
               ]
