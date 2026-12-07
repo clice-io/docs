@@ -3,7 +3,7 @@
   "topic": "semantic_tokens",
   "subtopic": "lexical",
   "title": "Attribute names",
-  "summary": "Attribute names are `attribute` tokens, and their arguments keep their own kinds",
+  "summary": "Attribute names are `attribute` tokens, their namespaces are `namespace` tokens, and their arguments keep their own kinds",
   "prose": "",
   "status": "supported",
   "issues": [
@@ -61,6 +61,18 @@
           "begin": 182,
           "end": 182,
           "range": false
+        },
+        {
+          "name": "using_vendor",
+          "begin": 188,
+          "end": 188,
+          "range": false
+        },
+        {
+          "name": "using_attr",
+          "begin": 193,
+          "end": 193,
+          "range": false
         }
       ]
     }
@@ -115,7 +127,7 @@
           "value": {
             "semantic_token": {
               "text": "gnu",
-              "type": "attribute"
+              "type": "namespace"
             }
           }
         },
@@ -146,6 +158,26 @@
             "semantic_token": {
               "text": "using",
               "type": "keyword"
+            }
+          }
+        },
+        {
+          "label": "using_vendor",
+          "marker": "using_vendor",
+          "value": {
+            "semantic_token": {
+              "text": "gnu",
+              "type": "namespace"
+            }
+          }
+        },
+        {
+          "label": "using_attr",
+          "marker": "using_attr",
+          "value": {
+            "semantic_token": {
+              "text": "hot",
+              "type": "attribute"
             }
           }
         }
