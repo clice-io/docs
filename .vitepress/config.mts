@@ -13,7 +13,11 @@ import { pairedAnchors } from "./anchors";
 import { excerptOf } from "./excerpt";
 
 const SITE = "https://docs.clice.io";
+// All projects whose doc trees live in this repo (sidebar, home redirects, sitemap).
 const projects = ["clice", "catter", "xclang"];
+// Projects shown in the top navigation bar. catter is archived: its pages keep
+// their sidebar and direct links, but it is no longer listed in the nav.
+const navProjects = ["clice", "xclang"];
 
 // The projects that publish a zh tree. The other projects are English only:
 // their zh nav and footer entries link to the English pages. A sync that adds
@@ -29,7 +33,7 @@ function projectBase(p: string, lang: "en" | "zh"): string {
 // A project opens on its "What is" page: its home page only redirects
 // there (see transformPageData and the theme's setup).
 function projectNav(lang: "en" | "zh"): DefaultTheme.NavItem[] {
-    return projects.map((p) => ({
+    return navProjects.map((p) => ({
         text: p,
         link: `${projectBase(p, lang)}/guide/what-is-${p}`,
         activeMatch: `^${projectBase(p, lang)}/`,
