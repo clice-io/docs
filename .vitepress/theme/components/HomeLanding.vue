@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 type Locale = 'en' | 'zh'
 
-type Accent = 'bow' | 'aqua' | 'straw'
+type Accent = 'bow' | 'straw' | 'ribbon'
 
 type Project = {
   id: string
@@ -23,7 +23,7 @@ const content = {
   en: {
     bubble: 'Next Generation C++ Tooling',
     lead:
-      'C++ tooling has long been a mess. We\u2019re building new tools to fix it: a language server that understands your whole project, a build interceptor that gets compile commands out of any build, a Clang toolchain that cross-compiles out of the box, and the C++23 library beneath them.',
+      'C++ tooling has long been a mess. We\u2019re building new tools to fix it: a language server that understands your whole project, the C++23 library beneath it, and a Clang toolchain that cross-compiles out of the box.',
     start: { text: 'Get started with clice', href: '/clice/guide/quick-start' },
     projectsTitle: 'Projects',
     projects: [
@@ -31,27 +31,17 @@ const content = {
         id: 'clice',
         title: 'clice',
         label: 'language server',
-        narration: 'The commands reach clice. It reads the whole project and answers your editor: VS Code, Neovim, Zed.',
+        narration: 'clice reads the whole project and answers your editor: VS Code, Neovim, Zed.',
         summary: 'Header contexts, C++20 modules and completion inside templates, and it keeps going when Clang crashes.',
         href: '/clice/guide/what-is-clice',
         more: 'Read the docs',
         accent: 'bow'
       },
       {
-        id: 'catter',
-        title: 'catter',
-        label: 'build interceptor',
-        narration: 'Somewhere, a build starts: CMake, Meson, Bazel, Make\u2026',
-        summary: 'Hooks every process a build spawns to write compile_commands.json for any build system, and profiles the build.',
-        href: '/catter/guide/what-is-catter',
-        more: 'Read the docs',
-        accent: 'aqua'
-      },
-      {
         id: 'kotatsu',
         title: 'kotatsu',
         label: 'C++23 library',
-        narration: 'And holding both of them up: kotatsu.',
+        narration: 'And holding it up: kotatsu.',
         summary: 'A coroutine runtime over libuv, compile-time reflection, typed IPC with LSP bindings, options and CLI.',
         href: 'https://github.com/clice-io/kotatsu',
         external: true,
@@ -68,13 +58,12 @@ const content = {
         more: 'Read the docs',
         accent: 'ribbon'
       }
-    ] satisfies Project[],
-    handoff: 'compile_commands.json'
+    ] satisfies Project[]
   },
   zh: {
     bubble: '下一代 C++ 工具链',
     lead:
-      'C++ 的工具生态一直很混乱。我们正在开发一组全新的 C++ 工具来改变它：一个读懂整个项目的语言服务器，一个能从任何构建里拿到编译命令的拦截器，一套开箱即用的交叉编译 Clang 工具链，以及撑起它们的 C++23 基础库。',
+      'C++ 的工具生态一直很混乱。我们正在开发一组全新的 C++ 工具来改变它：一个读懂整个项目的语言服务器，撑起它的 C++23 基础库，以及一套开箱即用的交叉编译 Clang 工具链。',
     start: { text: '上手 clice', href: '/zh/clice/guide/quick-start' },
     projectsTitle: '项目',
     projects: [
@@ -82,27 +71,17 @@ const content = {
         id: 'clice',
         title: 'clice',
         label: '语言服务器',
-        narration: '命令交到 clice 手里。它读懂整个项目，回应你的编辑器：VS Code、Neovim、Zed。',
+        narration: 'clice 读懂整个项目，回应你的编辑器：VS Code、Neovim、Zed。',
         summary: '头文件上下文、C++20 模块、模板内补全都不在话下，Clang 崩溃也不会拖垮它。',
         href: '/zh/clice/guide/what-is-clice',
         more: '看文档',
         accent: 'bow'
       },
       {
-        id: 'catter',
-        title: 'catter',
-        label: '构建拦截器',
-        narration: '某处，一次构建开始了：CMake、Meson、Bazel、Make……',
-        summary: '拦截构建派生的每个进程，为任何构建系统生成 compile_commands.json，还能分析构建耗时。',
-        href: '/zh/catter/guide/what-is-catter',
-        more: '看文档',
-        accent: 'aqua'
-      },
-      {
         id: 'kotatsu',
         title: 'kotatsu',
         label: 'C++23 基础库',
-        narration: '而撑着它们俩的，是 kotatsu。',
+        narration: '而撑着它的，是 kotatsu。',
         summary: '基于 libuv 的协程运行时、编译期反射、带 LSP 绑定的类型化 IPC、选项解析和 CLI。',
         href: 'https://github.com/clice-io/kotatsu',
         external: true,
@@ -119,8 +98,7 @@ const content = {
         more: '看文档',
         accent: 'ribbon'
       }
-    ] satisfies Project[],
-    handoff: 'compile_commands.json'
+    ] satisfies Project[]
   }
 }
 
@@ -136,7 +114,6 @@ const mangaPage = ref<HTMLElement>()
 const panelEls = new Map<string, HTMLElement>()
 const frames = ref<{ id: string; d: string }[]>([])
 const arrows = ref<{ line: string; head: string }[]>([])
-const labels = ref<{ text: string; x: number; y: number }[]>([])
 
 function setPanel(id: string, el: unknown): void {
   if (el instanceof HTMLElement) panelEls.set(id, el)
@@ -226,33 +203,10 @@ function drawPage(): void {
   frames.value = out
 
   const nextArrows: { line: string; head: string }[] = []
-  const nextLabels: { text: string; x: number; y: number }[] = []
   const byId = new Map(rects.map((r) => [r.id, r]))
   const rowOf = (id: string) => rows.findIndex((row) => row.some((r) => r.id === id))
   const gutterY = (i: number, x: number) => rowGutters[i].a + rowGutters[i].b * x
 
-  // catter hands compile_commands.json to clice.
-  const from = byId.get('catter')
-  const to = byId.get('clice')
-  const pa = portraitOf('catter')
-  const pb = portraitOf('clice')
-  if (from && to && pa && pb) {
-    if (rowOf('catter') === rowOf('clice')) {
-      // Side by side the two portraits face each other across the gutter; the
-      // label sits under the arrow, in the space below both portraits.
-      nextArrows.push(arrow([pa.x + 40, pa.y], [pb.x - 40, pb.y]))
-      const g = colGutter.get('catter')!
-      const y = Math.max(pa.bottom, pb.bottom) + 22
-      nextLabels.push({ text: page.value.handoff, x: g.c + g.d * y, y })
-    } else {
-      // Stacked: a short arrow down across the gutter near the right edge.
-      const i = rowOf('catter')
-      const x = from.x + from.w - 70
-      const y = gutterY(i, x)
-      nextArrows.push(arrow([x, y - 20], [x, y + 20]))
-      nextLabels.push({ text: page.value.handoff, x: x - 110, y })
-    }
-  }
   // kotatsu holds up whatever sits directly above it, under that portrait,
   // and xclang, which compiles everything, holds up kotatsu.
   for (const id of ['kotatsu', 'xclang']) {
@@ -266,17 +220,13 @@ function drawPage(): void {
     }
   }
   arrows.value = nextArrows
-  labels.value = nextLabels
 }
 
 // Line icons drawn on a 24 px grid with the site's ink stroke: code brackets
-// for clice, a cat for catter, a kotatsu with a mikan, and for xclang one
-// stem branching to three targets.
+// for clice, a kotatsu with a mikan, and for xclang one stem branching to
+// three targets.
 const LINE_ICONS: Record<string, string> = {
   clice: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
-  catter:
-    '<path d="M4 19V5l4.5 4h7L20 5v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>' +
-    '<circle class="dot" cx="9" cy="14" r="1.1"/><circle class="dot" cx="15" cy="14" r="1.1"/>',
   kotatsu:
     '<path d="M2 12h20M4.5 12L3 19.5q2.25-1.4 4.5 0t4.5 0 4.5 0 4.5 0L19.5 12"/>' +
     '<circle cx="12" cy="7.6" r="2.6"/><path d="M12 5l1.6-1.6"/>',
@@ -475,12 +425,6 @@ onBeforeUnmount(() => observer?.disconnect())
           <path class="head" :d="ar.head" />
         </g>
       </svg>
-      <span
-        v-for="l in labels"
-        :key="l.text + l.x"
-        class="arrow-label"
-        :style="{ left: `${l.x}px`, top: `${l.y}px` }"
-      >{{ l.text }}</span>
     </section>
 
   </div>
@@ -720,47 +664,8 @@ onBeforeUnmount(() => observer?.disconnect())
 
 @media (min-width: 960px) {
   .manga-page {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas:
-      'catter clice'
-      'kotatsu kotatsu'
-      'xclang xclang';
-    gap: 34px 38px;
+    gap: 34px;
   }
-
-  .panel.catter {
-    grid-area: catter;
-  }
-
-  .panel.clice {
-    grid-area: clice;
-  }
-
-  .panel.kotatsu {
-    grid-area: kotatsu;
-  }
-
-  .panel.xclang {
-    grid-area: xclang;
-  }
-}
-
-/* Panel order follows the story: the build, then clice, then what holds
-   them up, then what compiles it all. */
-.panel.catter {
-  order: 1;
-}
-
-.panel.clice {
-  order: 2;
-}
-
-.panel.kotatsu {
-  order: 3;
-}
-
-.panel.xclang {
-  order: 4;
 }
 
 .page-frames,
@@ -815,27 +720,6 @@ onBeforeUnmount(() => observer?.disconnect())
   stroke-linejoin: round;
 }
 
-/* What one project hands to the next, pinned to the arrow between them. */
-.arrow-label {
-  position: absolute;
-  z-index: 3;
-  padding: 1px 8px;
-  border: var(--line-thin) solid var(--line-color);
-  border-radius: 4px;
-  background: var(--panel);
-  font-family: var(--vp-font-family-mono);
-  font-weight: 700;
-  font-size: 11px;
-  line-height: 18px;
-  color: var(--ink);
-  white-space: nowrap;
-  transform: translate(-50%, -50%) rotate(-3deg);
-}
-
-.dark .arrow-label {
-  background: var(--paper-2);
-}
-
 .panel {
   position: relative;
   z-index: 1;
@@ -855,10 +739,6 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .bow {
   --accent: var(--bow);
-}
-
-.aqua {
-  --accent: var(--aqua);
 }
 
 .ribbon {
@@ -887,11 +767,6 @@ onBeforeUnmount(() => observer?.disconnect())
   display: flex;
   align-items: flex-start;
   gap: 20px;
-}
-
-/* catter faces clice across the gutter, so its portrait sits on the right. */
-.panel.catter .panel-main {
-  flex-direction: row-reverse;
 }
 
 .panel-body {
@@ -998,10 +873,10 @@ onBeforeUnmount(() => observer?.disconnect())
   transform: translateX(4px);
 }
 
-/* kotatsu's and xclang's panels run the full width: the name on the left,
+/* On wide screens each panel runs the full width: the name on the left,
    the description beside it. */
 @media (min-width: 960px) {
-  .panel:is(.kotatsu, .xclang) .panel-body {
+  .panel .panel-body {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-areas:
@@ -1010,24 +885,24 @@ onBeforeUnmount(() => observer?.disconnect())
     column-gap: 32px;
   }
 
-  .panel:is(.kotatsu, .xclang) .project-head {
+  .panel .project-head {
     grid-area: head;
     align-self: center;
   }
 
-  .panel:is(.kotatsu, .xclang) .summary,
-  .panel:is(.kotatsu, .xclang) .more {
+  .panel .summary,
+  .panel .more {
     padding-left: 28px;
     border-left: var(--line-thin) dashed var(--line-color);
   }
 
-  .panel:is(.kotatsu, .xclang) .summary {
+  .panel .summary {
     grid-area: summary;
     margin: 0;
     align-self: end;
   }
 
-  .panel:is(.kotatsu, .xclang) .more {
+  .panel .more {
     grid-area: more;
     justify-self: start;
     margin: 0;
@@ -1042,15 +917,6 @@ onBeforeUnmount(() => observer?.disconnect())
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 14px;
-  }
-
-  .panel.catter .panel-main {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .panel.catter .portrait {
-    grid-column: 2;
-    grid-row: 1;
   }
 
   .panel-body {

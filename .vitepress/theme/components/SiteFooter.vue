@@ -25,7 +25,6 @@ const columns = computed<Column[]>(() => [
     title: zh.value ? '文档' : 'Docs',
     links: [
       { text: 'clice', href: guide('clice') },
-      { text: 'catter', href: guide('catter') },
       { text: 'xclang', href: guide('xclang') },
       { text: 'blog', href: `${p.value}/blog` }
     ]
@@ -34,7 +33,6 @@ const columns = computed<Column[]>(() => [
     title: zh.value ? '代码' : 'Code',
     links: [
       { text: 'clice-io/clice', href: 'https://github.com/clice-io/clice', icon: 'github', external: true },
-      { text: 'clice-io/catter', href: 'https://github.com/clice-io/catter', icon: 'github', external: true },
       { text: 'clice-io/xclang', href: 'https://github.com/clice-io/xclang', icon: 'github', external: true },
       { text: 'clice-io/kotatsu', href: 'https://github.com/clice-io/kotatsu', icon: 'github', external: true }
     ]
