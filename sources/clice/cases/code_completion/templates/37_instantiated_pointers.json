@@ -91,87 +91,100 @@
                   "label": "take() &&",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "take()"
-                },
-                {
-                  "label": "template",
-                  "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "take()",
+                  "replace": {
+                    "$place": "Handle<T>{}.⟦⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 16
+                      },
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "Handle<T>{}⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 49,
-                            "character": 15
-                          },
-                          "end": {
-                            "line": 49,
-                            "character": 16
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "Handle<T>{}⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 15
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "Handle<T>{}⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 49,
-                            "character": 15
-                          },
-                          "end": {
-                            "line": 49,
-                            "character": 16
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "Handle<T>{}⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 15
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "Handle<T>{}⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 49,
-                            "character": 15
-                          },
-                          "end": {
-                            "line": 49,
-                            "character": 16
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "Handle<T>{}⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 15
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
                     }
-                  ]
+                  }
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template",
+                  "replace": {
+                    "$place": "Handle<T>{}.⟦⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 16
+                      },
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -187,76 +200,61 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "table[key]⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 59,
-                            "character": 14
-                          },
-                          "end": {
-                            "line": 59,
-                            "character": 15
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "table[key]⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 59,
+                        "character": 14
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 59,
+                        "character": 15
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "table[key]⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 59,
-                            "character": 14
-                          },
-                          "end": {
-                            "line": 59,
-                            "character": 15
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "table[key]⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 59,
+                        "character": 14
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 59,
+                        "character": 15
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "table[key]⟦.⟧;",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 59,
-                            "character": 14
-                          },
-                          "end": {
-                            "line": 59,
-                            "character": 15
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "table[key]⟦.⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 59,
+                        "character": 14
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 59,
+                        "character": 15
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -272,26 +270,21 @@
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 64,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 64,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 64,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 64,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -307,26 +300,21 @@
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 69,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 69,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 69,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 69,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -351,76 +339,61 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 79,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 79,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 79,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 79,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 79,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 79,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 79,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 79,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 79,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 79,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 79,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 79,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -436,87 +409,100 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()"
-                },
-                {
-                  "label": "template",
-                  "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "reset()",
+                  "replace": {
+                    "$place": "value.⟦⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 10
+                      },
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 84,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 84,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 84,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 84,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "value⟦.⟧; @+0",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 84,
-                            "character": 9
-                          },
-                          "end": {
-                            "line": 84,
-                            "character": 10
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "value⟦.⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 9
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
                     }
-                  ]
+                  }
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template",
+                  "replace": {
+                    "$place": "value.⟦⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 10
+                      },
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -532,76 +518,61 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 88,
-                            "character": 39
-                          },
-                          "end": {
-                            "line": 88,
-                            "character": 40
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 88,
+                        "character": 39
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 88,
+                        "character": 40
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 88,
-                            "character": 39
-                          },
-                          "end": {
-                            "line": 88,
-                            "character": 40
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 88,
+                        "character": 39
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 88,
+                        "character": 40
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 88,
-                            "character": 39
-                          },
-                          "end": {
-                            "line": 88,
-                            "character": 40
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "auto offset = [](auto p) { return p⟦.⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 88,
+                        "character": 39
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 88,
+                        "character": 40
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -617,68 +588,100 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()"
+                  "insert": "reset()",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "get() const",
                   "kind": "Method",
                   "detail": "Pixel *",
-                  "insert": "get()"
-                },
-                {
-                  "label": "template",
-                  "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "get()",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "color",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "color",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 90,
-                            "character": 38
-                          },
-                          "end": {
-                            "line": 90,
-                            "character": 39
-                          }
-                        }
+                  "insert": "->color",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 38
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 90,
-                            "character": 38
-                          },
-                          "end": {
-                            "line": 90,
-                            "character": 39
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p⟦.⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 38
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
                     }
-                  ]
+                  }
+                },
+                {
+                  "label": "template",
+                  "kind": "Keyword",
+                  "insert": "template",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -694,76 +697,61 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 92,
-                            "character": 85
-                          },
-                          "end": {
-                            "line": 92,
-                            "character": 86
-                          }
-                        }
+                  "insert": "->reset()",
+                  "replace": {
+                    "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 92,
+                        "character": 85
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 92,
+                        "character": 86
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "x",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "x",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 92,
-                            "character": 85
-                          },
-                          "end": {
-                            "line": 92,
-                            "character": 86
-                          }
-                        }
+                  "insert": "->x",
+                  "replace": {
+                    "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 92,
+                        "character": 85
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 92,
+                        "character": 86
+                      }
                     }
-                  ]
+                  }
                 },
                 {
                   "label": "y",
                   "kind": "Field",
                   "detail": "int",
-                  "insert": "y",
-                  "edits": [
-                    {
-                      "at": {
-                        "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
-                        "path": "main.cpp",
-                        "range": {
-                          "start": {
-                            "line": 92,
-                            "character": 85
-                          },
-                          "end": {
-                            "line": 92,
-                            "character": 86
-                          }
-                        }
+                  "insert": "->y",
+                  "replace": {
+                    "$place": "auto pipe = points | map([](Point& p) { return &p; }) | map([](auto p) { return p⟦.⟧; });",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 92,
+                        "character": 85
                       },
-                      "text": "->"
+                      "end": {
+                        "line": 92,
+                        "character": 86
+                      }
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -789,12 +777,40 @@
                   "label": "take() &&",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "take()"
+                  "insert": "take()",
+                  "replace": {
+                    "$place": "Handle<T>{}.⟦⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 16
+                      },
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "template",
                   "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "template",
+                  "replace": {
+                    "$place": "Handle<T>{}.⟦⟧;",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 49,
+                        "character": 16
+                      },
+                      "end": {
+                        "line": 49,
+                        "character": 16
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -855,12 +871,40 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()"
+                  "insert": "reset()",
+                  "replace": {
+                    "$place": "value.⟦⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 10
+                      },
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "template",
                   "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "template",
+                  "replace": {
+                    "$place": "value.⟦⟧; @+0",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 84,
+                        "character": 10
+                      },
+                      "end": {
+                        "line": 84,
+                        "character": 10
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -885,18 +929,60 @@
                   "label": "reset()",
                   "kind": "Method",
                   "detail": "void",
-                  "insert": "reset()"
+                  "insert": "reset()",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "get() const",
                   "kind": "Method",
                   "detail": "Pixel *",
-                  "insert": "get()"
+                  "insert": "get()",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 },
                 {
                   "label": "template",
                   "kind": "Keyword",
-                  "insert": "template"
+                  "insert": "template",
+                  "replace": {
+                    "$place": "auto shade = [](auto p) { return p.⟦⟧; };",
+                    "path": "main.cpp",
+                    "range": {
+                      "start": {
+                        "line": 90,
+                        "character": 39
+                      },
+                      "end": {
+                        "line": 90,
+                        "character": 39
+                      }
+                    }
+                  }
                 }
               ]
             }
