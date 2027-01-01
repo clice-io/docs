@@ -1,0 +1,134 @@
+{
+  "id": "diagnostics/include_cleaner/01_unused_and_missing",
+  "topic": "diagnostics",
+  "subtopic": "include_cleaner",
+  "title": "Unused and missing includes",
+  "summary": "Unused includes are dimmed and missing direct includes are flagged at their first use",
+  "prose": "With `[diagnostics.include_cleaner]` enabled, headers included without any direct reference are marked unnecessary, and symbols used through transitive includes are reported once at their first reference. The file's own associated header is kept, and diagnostics update as you edit.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "clice.toml",
+      "text": "[diagnostics.include_cleaner]\nunused = true\nmissing = true\n",
+      "markers": []
+    },
+    {
+      "path": "leaf.h",
+      "text": "#pragma once\nstruct Leaf {\n    int value = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "#include \"main.h\"\n#include \"mid.h\"\n#include \"unused.h\"\n\nint run() {\n    Mid m;\n    Leaf first;\n    Leaf second;\n    return m.value + first.value + second.value;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "main.h",
+      "text": "#pragma once\nint main_api();\n",
+      "markers": []
+    },
+    {
+      "path": "mid.h",
+      "text": "#pragma once\n#include \"leaf.h\"\nstruct Mid {\n    int value = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "unused.h",
+      "text": "#pragma once\nstruct Unused {\n    int value = 0;\n};\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "test",
+      "blocks": [
+        {
+          "label": "initial",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "⟦#include \"unused.h\"⟧",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 2,
+                      "character": 0
+                    },
+                    "end": {
+                      "line": 2,
+                      "character": 19
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "included header \"unused.h\" is not used directly",
+                "source": "clice",
+                "code": "unused-includes",
+                "tags": [
+                  "Unnecessary"
+                ]
+              },
+              {
+                "at": {
+                  "$place": "⟦Leaf⟧ first;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 6,
+                      "character": 4
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 8
+                    }
+                  }
+                },
+                "severity": "information",
+                "message": "no header providing \"Leaf\" is directly included",
+                "source": "clice",
+                "code": "missing-includes",
+                "tags": []
+              }
+            ]
+          }
+        },
+        {
+          "label": "after_body_edit",
+          "value": {
+            "diagnostics": []
+          }
+        },
+        {
+          "label": "after_keep",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "⟦Leaf⟧ first;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 6,
+                      "character": 4
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 8
+                    }
+                  }
+                },
+                "severity": "information",
+                "message": "no header providing \"Leaf\" is directly included",
+                "source": "clice",
+                "code": "missing-includes",
+                "tags": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

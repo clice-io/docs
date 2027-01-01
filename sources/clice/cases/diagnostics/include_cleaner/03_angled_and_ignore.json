@@ -1,0 +1,111 @@
+{
+  "id": "diagnostics/include_cleaner/03_angled_and_ignore",
+  "topic": "diagnostics",
+  "subtopic": "include_cleaner",
+  "title": "Angled headers and filters",
+  "summary": "Third-party angled headers, ignored header globs, and per-rule overrides control include checks",
+  "prose": "Setting `analyze_angled = true` checks non-standard-library `<...>` includes, `ignore` globs exclude matching headers from both unused and missing checks, and `[[rules]]` can turn `unused_includes` or `missing_includes` off for specific directories such as generated code.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "clice.toml",
+      "text": "[diagnostics.include_cleaner]\nunused = true\nmissing = true\nanalyze_angled = true\nignore = [\"ignored/**\"]\n\n[[rules]]\npatterns = [\"generated/**\"]\nunused_includes = false\nmissing_includes = false\n",
+      "markers": []
+    },
+    {
+      "path": "generated/gen.cpp",
+      "text": "#include <acme/wrap.h>\n#include <acme/unused.h>\n\nint gen() {\n    Wrap w;\n    Acme a;\n    return w.v + a.v;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "#include <acme/wrap.h>\n#include <acme/unused.h>\n#include <ignored/skip.h>\n\nint run() {\n    Wrap w;\n    Acme a;\n    return w.v + a.v;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "vendor/acme/lib.h",
+      "text": "#pragma once\nstruct Acme {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "vendor/acme/unused.h",
+      "text": "#pragma once\nint acme_unused();\n",
+      "markers": []
+    },
+    {
+      "path": "vendor/acme/wrap.h",
+      "text": "#pragma once\n#include <acme/lib.h>\nstruct Wrap {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "vendor/ignored/skip.h",
+      "text": "#pragma once\nint ignored_unused();\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "test",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "⟦#include <acme/unused.h>⟧",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 1,
+                      "character": 0
+                    },
+                    "end": {
+                      "line": 1,
+                      "character": 24
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "included header <acme/unused.h> is not used directly",
+                "source": "clice",
+                "code": "unused-includes",
+                "tags": [
+                  "Unnecessary"
+                ]
+              },
+              {
+                "at": {
+                  "$place": "⟦Acme⟧ a;",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 6,
+                      "character": 4
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 8
+                    }
+                  }
+                },
+                "severity": "information",
+                "message": "no header providing \"Acme\" is directly included",
+                "source": "clice",
+                "code": "missing-includes",
+                "tags": []
+              }
+            ]
+          }
+        },
+        {
+          "label": "generated/gen.cpp",
+          "value": {
+            "diagnostics": []
+          }
+        }
+      ]
+    }
+  ]
+}

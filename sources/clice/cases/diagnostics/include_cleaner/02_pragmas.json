@@ -1,0 +1,104 @@
+{
+  "id": "diagnostics/include_cleaner/02_pragmas",
+  "topic": "diagnostics",
+  "subtopic": "include_cleaner",
+  "title": "IWYU pragmas",
+  "summary": "IWYU pragma comments control which headers are kept and which public headers provide a symbol",
+  "prose": "`// IWYU pragma: keep`, `begin_keep`/`end_keep`, `always_keep`, `private, include`, and `export` are respected, and headers providing macros referenced in `#ifdef` checks are kept.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "always_kept.h",
+      "text": "#pragma once\n// IWYU pragma: always_keep\nint always_kept();\n",
+      "markers": []
+    },
+    {
+      "path": "clice.toml",
+      "text": "[diagnostics.include_cleaner]\nunused = true\nmissing = true\n",
+      "markers": []
+    },
+    {
+      "path": "detail.h",
+      "text": "#pragma once\n// IWYU pragma: private, include \"public_api.h\"\nstruct DetailType {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "exported.h",
+      "text": "#pragma once\nstruct Exported {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "exporter.h",
+      "text": "#pragma once\n#include \"exported.h\" // IWYU pragma: export\n",
+      "markers": []
+    },
+    {
+      "path": "kept_block.h",
+      "text": "#pragma once\nint kept_block();\n",
+      "markers": []
+    },
+    {
+      "path": "kept_inline.h",
+      "text": "#pragma once\nint kept_inline();\n",
+      "markers": []
+    },
+    {
+      "path": "macros.h",
+      "text": "#pragma once\n#define PREAMBLE_SWITCH 1\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "#include \"kept_inline.h\" // IWYU pragma: keep\n// IWYU pragma: begin_keep\n#include \"kept_block.h\"\n// IWYU pragma: end_keep\n#include \"always_kept.h\"\n#include \"public_api.h\"\n#include \"exporter.h\"\n#include \"macros.h\"\n#include \"unused.h\"\n#ifdef PREAMBLE_SWITCH\n#define ENABLED 1\n#endif\n\nint use() {\n    DetailType d;\n    Exported e;\n    return d.v + e.v;\n}\n",
+      "markers": []
+    },
+    {
+      "path": "public_api.h",
+      "text": "#pragma once\n#include \"detail.h\"\n",
+      "markers": []
+    },
+    {
+      "path": "unused.h",
+      "text": "#pragma once\nint unused_sym();\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "test",
+      "blocks": [
+        {
+          "label": "main.cpp",
+          "value": {
+            "diagnostics": [
+              {
+                "at": {
+                  "$place": "⟦#include \"unused.h\"⟧",
+                  "path": "main.cpp",
+                  "range": {
+                    "start": {
+                      "line": 8,
+                      "character": 0
+                    },
+                    "end": {
+                      "line": 8,
+                      "character": 19
+                    }
+                  }
+                },
+                "severity": "warning",
+                "message": "included header \"unused.h\" is not used directly",
+                "source": "clice",
+                "code": "unused-includes",
+                "tags": [
+                  "Unnecessary"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
