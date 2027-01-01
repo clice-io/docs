@@ -1,0 +1,139 @@
+{
+  "id": "code_actions/include_cleaner/01_quick_fixes",
+  "topic": "code_actions",
+  "subtopic": "include_cleaner",
+  "title": "Include cleaner quick fixes",
+  "summary": "Quick fixes remove unused includes, add IWYU keep pragmas, or insert missing direct includes",
+  "prose": "Individual and batch actions (\"Remove all unused includes\", \"Add all missing includes\", and \"Fix all includes\") respect `[code_completion]` delimiter rules and `.clang-format` include categories, and are kept out of `source.fixAll` so saving never deletes headers automatically.",
+  "status": "supported",
+  "issues": [],
+  "files": [
+    {
+      "path": "alpha.h",
+      "text": "#pragma once\nstruct Alpha {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "bundle.h",
+      "text": "#pragma once\n#include \"alpha.h\"\n#include \"ext/lib.h\"\nstruct Bundle {\n    int v = 0;\n};\n",
+      "markers": []
+    },
+    {
+      "path": "clice.toml",
+      "text": "[diagnostics.include_cleaner]\nunused = true\nmissing = true\n\n[code_completion]\nangled_includes = [\"ext/**\"]\n",
+      "markers": []
+    },
+    {
+      "path": "main.cpp",
+      "text": "#include \"bundle.h\"\n#include \"u1.h\"\n#include \"u2.h\"\n\nint run() {\n    Bundle b;\n    Alpha a;\n    Ext e;\n    return b.v + a.v + e.v;\n}\n",
+      "markers": [
+        {
+          "name": "unused",
+          "begin": 20,
+          "end": 20,
+          "range": false
+        },
+        {
+          "name": "missing",
+          "begin": 83,
+          "end": 83,
+          "range": false
+        }
+      ]
+    },
+    {
+      "path": "u1.h",
+      "text": "#pragma once\nint u1_sym();\n",
+      "markers": []
+    },
+    {
+      "path": "u2.h",
+      "text": "#pragma once\nint u2_sym();\n",
+      "markers": []
+    },
+    {
+      "path": "vendor/ext/lib.h",
+      "text": "#pragma once\nstruct Ext {\n    int v = 0;\n};\n",
+      "markers": []
+    }
+  ],
+  "tests": [
+    {
+      "name": "answers",
+      "blocks": [
+        {
+          "label": "unused",
+          "marker": "unused",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Remove #include \"u1.h\"",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " #include \"bundle.h\"\n-#include \"u1.h\"\n #include \"u2.h\"\n"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Add // IWYU pragma: keep",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " #include \"bundle.h\"\n-#include \"u1.h\"\n+#include \"u1.h\"  // IWYU pragma: keep\n #include \"u2.h\"\n"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Remove all unused includes",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": " #include \"bundle.h\"\n-#include \"u1.h\"\n-#include \"u2.h\"\n\n int run() {"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Fix all includes",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "+#include \"alpha.h\"\n #include \"bundle.h\"\n-#include \"u1.h\"\n-#include \"u2.h\"\n+#include <ext/lib.h>\n\n int run() {"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "missing",
+          "marker": "missing",
+          "value": {
+            "code_actions": [
+              {
+                "kind": "quickfix",
+                "title": "Add #include \"alpha.h\"",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "+#include \"alpha.h\"\n #include \"bundle.h\"\n #include \"u1.h\""
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Add all missing includes",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "+#include \"alpha.h\"\n #include \"bundle.h\"\n #include \"u1.h\"\n #include \"u2.h\"\n+#include <ext/lib.h>\n\n int run() {"
+                }
+              },
+              {
+                "kind": "quickfix",
+                "title": "Fix all includes",
+                "compiles": true,
+                "edits": {
+                  "main.cpp": "+#include \"alpha.h\"\n #include \"bundle.h\"\n-#include \"u1.h\"\n-#include \"u2.h\"\n+#include <ext/lib.h>\n\n int run() {"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
